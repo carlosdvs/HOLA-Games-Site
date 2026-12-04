@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HOLA ADC — Mini Games</title>
+  <meta name="description" content="Play fun mini games on HOLA ADC — Guess the Flag and Guess the Phrase." />
+
+  <!-- Google Fonts: Fredoka for friendly geometric arcade headers & Plus Jakarta Sans for clean UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Fredoka"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              coral: '#F5544E',
+              coralDark: '#D43B35',
+              yellow: '#F6BE2C',
+              yellowDark: '#D19A13',
+              teal: '#45B3A8',
+              tealDark: '#2E8E84',
+              blue: '#347CF7',
+              blueDark: '#1E5ED1',
+              ink: '#1E293B',
+            }
+          },
+          boxShadow: {
+            tactileBlue: '0 6px 0 #1E5ED1, 0 12px 24px -4px rgba(52, 124, 247, 0.32)',
+            tactileBluePressed: '0 2px 0 #1E5ED1, 0 6px 12px -2px rgba(52, 124, 247, 0.28)',
+            tactileTeal: '0 6px 0 #2E8E84, 0 12px 24px -4px rgba(69, 179, 168, 0.32)',
+            tactileTealPressed: '0 2px 0 #2E8E84, 0 6px 12px -2px rgba(69, 179, 168, 0.28)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Subtle geometric dot-grid background on crisp white */
+    body {
+      background-color: #FFFFFF;
+      background-image: radial-gradient(#E2E8F0 1.25px, transparent 1.25px);
+      background-size: 28px 28px;
+    }
+
+    /* Tactile arcade button physics */
+    .arcade-btn {
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 140ms ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .arcade-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.03);
+    }
+
+    .arcade-btn-blue:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #1E5ED1, 0 6px 12px -2px rgba(52, 124, 247, 0.28);
+    }
+
+    .arcade-btn-teal:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #2E8E84, 0 6px 12px -2px rgba(69, 179, 168, 0.28);
+    }
+
+    /* Toast animation */
+    @keyframes toastSlideUp {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 16px) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1);
+      }
+    }
+
+    .toast-visible {
+      animation: toastSlideUp 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-brand-ink antialiased selection:bg-brand-yellow/30">
+
+  <!-- Main Centered Landing Container -->
+  <main class="flex-1 flex flex-col items-center justify-start pt-10 sm:pt-14 md:pt-16 pb-16 px-4 sm:px-6 w-full max-w-4xl mx-auto">
+
+    <!-- Big Centered Brand Logo (Crisp inline SVG matching the attached HOLA ADC double-line wordmark) -->
+    <header class="w-full flex flex-col items-center mb-10 sm:mb-12">
+      <div class="w-full max-w-[440px] sm:max-w-[540px] md:max-w-[620px] px-2 transition-transform duration-300 hover:scale-[1.01]">
+        <svg
+          viewBox="0 0 760 330"
+          class="w-full h-auto block drop-shadow-[0_6px_18px_rgba(15,23,42,0.04)]"
+          role="img"
+          aria-label="HOLA ADC Logo"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <!-- ==================== "H" (Coral Red #F5544E) ==================== -->
+          <g fill="#F5544E">
+            <!-- Left Vertical Stem (outer & inner parallel bars) -->
+            <rect x="46" y="24" width="19" height="192" />
+            <rect x="70" y="24" width="19" height="94" />
+            <rect x="70" y="128" width="19" height="88" />
+            <!-- Horizontal Crossbar (top & bottom parallel bars) -->
+            <rect x="70" y="102" width="84" height="16" />
+            <rect x="70" y="124" width="84" height="16" />
+            <!-- Right Vertical Stem (slightly staggered lower like the logo) -->
+            <rect x="135" y="42" width="19" height="76" />
+            <rect x="135" y="128" width="19" height="114" />
+            <rect x="159" y="42" width="19" height="200" />
+          </g>
+
+          <!-- ==================== "O" (Golden Yellow #F6BE2C) ==================== -->
+          <g fill="none" stroke="#F6BE2C">
+            <!-- Outer concentric ring -->
+            <circle cx="276" cy="134" r="82" stroke-width="19" />
+            <!-- Inner concentric ring with clean white gap -->
+            <circle cx="276" cy="134" r="57" stroke-width="18" />
+          </g>
+
+          <!-- ==================== "L" (Teal #45B3A8) ==================== -->
+          <g fill="#45B3A8">
+            <!-- Vertical double bars -->
+            <rect x="394" y="24" width="19" height="198" />
+            <rect x="418" y="24" width="19" height="174" />
+            <!-- Horizontal bottom double bars -->
+            <rect x="418" y="179" width="86" height="19" />
+            <rect x="394" y="203" width="110" height="19" />
+          </g>
+
+          <!-- ==================== "A" (Royal Blue #347CF7) ==================== -->
+          <g fill="#347CF7">
+            <!-- Outer A Frame (left leg, top cap, right leg) -->
+            <polygon points="576,42 598,42 536,242 515,242" />
+            <polygon points="614,42 636,42 698,242 677,242" />
+            <rect x="576" y="42" width="60" height="18" />
+
+            <!-- Inner A Frame (parallel inner legs + double crossbar) -->
+            <polygon points="598,74 614,74 562,242 542,242" />
+            <polygon points="598,74 614,74 670,242 650,242" />
+
+            <!-- Double Horizontal Crossbar -->
+            <rect x="573" y="156" width="66" height="14" />
+            <rect x="566" y="175" width="80" height="15" />
+          </g>
+
+          <!-- ==================== SUBTITLE: "ADC" ==================== -->
+          <!-- Sub-letter "A" (Coral Red #F5544E) -->
+          <g fill="#F5544E">
+            <polygon points="315,266 322,266 303,318 296,318" />
+            <polygon points="326,266 333,266 352,318 345,318" />
+            <rect x="315" y="266" width="18" height="5.5" />
+            <polygon points="321,276 327,276 311,318 305,318" />
+            <polygon points="321,276 327,276 343,318 337,318" />
+            <rect x="312" y="297" width="24" height="4.5" />
+            <rect x="310" y="303" width="28" height="4.5" />
+          </g>
+
+          <!-- Sub-letter "D" (Golden Yellow #F6BE2C) -->
+          <g fill="none" stroke="#F6BE2C" stroke-linecap="square">
+            <path d="M 364 268.5 H 378 C 393 268.5 402 278 402 292 C 402 306 393 315.5 378 315.5 H 364 Z" stroke-width="5.5" />
+            <path d="M 371.5 276 H 377.5 C 388 276 394.5 282.5 394.5 292 C 394.5 301.5 388 308 377.5 308 H 371.5 Z" stroke-width="5" />
+          </g>
+
+          <!-- Sub-letter "C" (Teal #45B3A8) -->
+          <g fill="none" stroke="#45B3A8" stroke-linecap="butt">
+            <path d="M 458 276 A 24 24 0 1 0 458 308" stroke-width="5.5" />
+            <path d="M 452 281 A 16.5 16.5 0 1 0 452 303" stroke-width="5" />
+          </g>
+        </svg>
+      </div>
+    </header>
+
+    <!-- Game Selection Buttons Directly Underneath the Logo -->
+    <section aria-label="Game Selection" class="w-full max-w-xl flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-5 sm:gap-6 px-2">
+
+      <!-- Button 1: Guess the Flag -->
+      <button
+        type="button"
+        data-game="Guess the Flag"
+        onclick="handleGamePlaceholder(this)"
+        class="arcade-btn arcade-btn-blue group relative flex-1 flex items-center justify-center gap-3.5 bg-brand-blue text-white font-display font-bold text-xl sm:text-2xl tracking-wide py-5 px-7 rounded-2xl shadow-tactileBlue border-2 border-blue-400/40 cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-blue/40"
+      >
+        <!-- Crisp Flag Icon -->
+        <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-white/15 group-hover:scale-110 transition-transform" aria-hidden="true">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+            <line x1="4" y1="22" x2="4" y2="15" />
+          </svg>
+        </span>
+        <span>Guess the Flag</span>
+      </button>
+
+      <!-- Button 2: Guess the Phrase -->
+      <button
+        type="button"
+        data-game="Guess the Phrase"
+        onclick="handleGamePlaceholder(this)"
+        class="arcade-btn arcade-btn-teal group relative flex-1 flex items-center justify-center gap-3.5 bg-brand-teal text-white font-display font-bold text-xl sm:text-2xl tracking-wide py-5 px-7 rounded-2xl shadow-tactileTeal border-2 border-teal-300/40 cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-teal/40"
+      >
+        <!-- Crisp Speech / Phrase Icon -->
+        <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-white/15 group-hover:scale-110 transition-transform" aria-hidden="true">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            <line x1="8" y1="9" x2="16" y2="9" />
+            <line x1="8" y1="13" x2="13" y2="13" />
+          </svg>
+        </span>
+        <span>Guess the Phrase</span>
+      </button>
+
+    </section>
+
+  </main>
+
+  <!-- Minimal Clean Footer -->
+  <footer class="w-full py-6 px-4 text-center">
+    <div class="inline-flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-slate-400">
+      <span class="w-2 h-2 rounded-full bg-brand-coral"></span>
+      <span class="w-2 h-2 rounded-full bg-brand-yellow"></span>
+      <span class="w-2 h-2 rounded-full bg-brand-teal"></span>
+      <span class="w-2 h-2 rounded-full bg-brand-blue"></span>
+      <span class="ml-1">HOLA ADC</span>
+    </div>
+  </footer>
+
+  <!-- Subtle Coming Soon Toast Notification (Accessible & Non-Blocking) -->
+  <div
+    id="coming-soon-toast"
+    role="status"
+    aria-live="polite"
+    class="hidden fixed bottom-7 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-slate-700/80 flex items-center justify-between gap-3"
+  >
+    <div class="flex items-center gap-3">
+      <span id="toast-dot" class="w-3 h-3 rounded-full bg-brand-yellow shrink-0"></span>
+      <div>
+        <p id="toast-title" class="font-display font-semibold text-base leading-tight">Guess the Flag</p>
+        <p class="text-xs text-slate-300 mt-0.5">Coming soon — game placeholder ready!</p>
+      </div>
+    </div>
+    <button
+      type="button"
+      onclick="hideToast()"
+      aria-label="Dismiss notification"
+      class="text-slate-400 hover:text-white p-1.5 rounded-lg transition-colors cursor-pointer"
+    >
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18" />
+        <line x1="6" y1="6" x2="18" y2="18" />
+      </svg>
+    </button>
+  </div>
+
+  <script>
+    let toastTimeout = null;
+
+    /**
+     * Displays a non-blocking "Coming Soon" toast when a placeholder game button is clicked.
+     * @param {HTMLButtonElement} buttonEl
+     */
+    function handleGamePlaceholder(buttonEl) {
+      const gameName = buttonEl.getAttribute('data-game') || 'Mini Game';
+      const toast = document.getElementById('coming-soon-toast');
+      const toastTitle = document.getElementById('toast-title');
+      const toastDot = document.getElementById('toast-dot');
+
+      toastTitle.textContent = gameName;
+
+      // Match indicator dot color to the clicked button's brand color
+      if (gameName === 'Guess the Flag') {
+        toastDot.className = 'w-3 h-3 rounded-full bg-brand-blue shrink-0';
+      } else {
+        toastDot.className = 'w-3 h-3 rounded-full bg-brand-teal shrink-0';
+      }
+
+      toast.classList.remove('hidden', 'toast-visible');
+      // Trigger reflow so repeated clicks replay the entrance animation cleanly
+      void toast.offsetWidth;
+      toast.classList.add('toast-visible');
+
+      if (toastTimeout) {
+        clearTimeout(toastTimeout);
+      }
+
+      toastTimeout = setTimeout(() => {
+        hideToast();
+      }, 3200);
+    }
+
+    /**
+     * Hides the notification toast.
+     */
+    function hideToast() {
+      const toast = document.getElementById('coming-soon-toast');
+      toast.classList.add('hidden');
+      toast.classList.remove('toast-visible');
+    }
+  </script>
+</body>
+</html>
