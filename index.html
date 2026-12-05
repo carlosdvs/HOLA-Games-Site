@@ -213,6 +213,28 @@
       animation: inputShake 320ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
       border-color: #F5544E !important;
     }
+
+    /* Classroom Chalkboard Surface */
+    .chalkboard-surface {
+      background:
+        radial-gradient(circle at 20% 18%, rgba(255, 255, 255, 0.06), transparent 45%),
+        radial-gradient(circle at 82% 78%, rgba(255, 255, 255, 0.04), transparent 50%),
+        linear-gradient(165deg, #1E3A2F 0%, #152B22 100%);
+      border: 8px solid #8B5A2B;
+      box-shadow:
+        inset 0 0 0 2px rgba(255, 255, 255, 0.08),
+        inset 0 6px 18px rgba(0, 0, 0, 0.45),
+        0 10px 24px -6px rgba(15, 23, 42, 0.35);
+      color: #F8FAFC;
+    }
+
+    html[data-theme="dark"] .chalkboard-surface {
+      border-color: #6E4722;
+    }
+
+    .chalk-text {
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 10px rgba(255, 255, 255, 0.08);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between antialiased selection:bg-brand-yellow/30">
@@ -308,8 +330,7 @@
         <!-- Button 2: Guess the Phrase -->
         <button
           type="button"
-          data-game="Guess the Phrase"
-          onclick="handleGamePlaceholder(this)"
+          onclick="navigateTo('guess-the-phrase')"
           class="arcade-btn arcade-btn-teal group relative flex-1 flex items-center justify-center gap-3.5 bg-brand-teal text-white font-display font-bold text-xl sm:text-2xl tracking-wide py-5 px-7 rounded-2xl shadow-tactileTeal border-2 border-teal-300/40 cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-teal/40"
         >
           <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-white/15 group-hover:scale-110 transition-transform" aria-hidden="true">
@@ -373,146 +394,146 @@
 
   </main>
 
-  <!-- ==================== VIEW 2: GUESS THE FLAG PAGE ==================== -->
-  <div id="flag-game-view" class="hidden flex-1 flex flex-col relative w-full min-h-[calc(100vh-4.5rem)]">
-
-    <!-- Top-Left Expandable Side Section -->
-    <aside
-      id="side-drawer"
-      aria-label="Game Menu"
-      class="theme-surface fixed top-4 left-4 z-40 rounded-2xl border overflow-hidden w-[112px] p-2.5"
+  <!-- ==================== SHARED EXPANDABLE TOP-LEFT SIDEBAR ==================== -->
+  <aside
+    id="side-drawer"
+    aria-label="Site Menu"
+    class="theme-surface hidden fixed top-4 left-4 z-40 rounded-2xl border overflow-hidden w-[112px] p-2.5"
+  >
+    <!-- Small Logo Button at the Top (Always visible; toggles expansion) -->
+    <button
+      id="sidebar-logo-btn"
+      type="button"
+      onclick="toggleSidebar()"
+      aria-expanded="false"
+      aria-controls="sidebar-menu-items"
+      title="Expand menu"
+      class="w-full flex items-center justify-between gap-2 p-1.5 rounded-xl theme-nav-item cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
     >
-      <!-- Small Logo Button at the Top (Always visible; toggles expansion) -->
-      <button
-        id="sidebar-logo-btn"
-        type="button"
-        onclick="toggleSidebar()"
-        aria-expanded="false"
-        aria-controls="sidebar-menu-items"
-        title="Expand menu"
-        class="w-full flex items-center justify-between gap-2 p-1.5 rounded-xl theme-nav-item cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+      <svg
+        viewBox="0 0 760 330"
+        class="w-[68px] h-auto shrink-0 block"
+        role="img"
+        aria-label="HOLA ADC Menu Toggle"
+        xmlns="http://www.w3.org/2000/svg"
       >
-        <svg
-          viewBox="0 0 760 330"
-          class="w-[68px] h-auto shrink-0 block"
-          role="img"
-          aria-label="HOLA ADC Menu Toggle"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <g fill="#F5544E">
-            <rect x="46" y="24" width="19" height="192" />
-            <rect x="70" y="24" width="19" height="94" />
-            <rect x="70" y="128" width="19" height="88" />
-            <rect x="70" y="102" width="84" height="16" />
-            <rect x="70" y="124" width="84" height="16" />
-            <rect x="135" y="42" width="19" height="76" />
-            <rect x="135" y="128" width="19" height="114" />
-            <rect x="159" y="42" width="19" height="200" />
-          </g>
-          <g fill="none" stroke="#F6BE2C">
-            <circle cx="276" cy="134" r="82" stroke-width="19" />
-            <circle cx="276" cy="134" r="57" stroke-width="18" />
-          </g>
-          <g fill="#45B3A8">
-            <rect x="394" y="24" width="19" height="198" />
-            <rect x="418" y="24" width="19" height="174" />
-            <rect x="418" y="179" width="86" height="19" />
-            <rect x="394" y="203" width="110" height="19" />
-          </g>
-          <g fill="#347CF7">
-            <polygon points="576,42 598,42 536,242 515,242" />
-            <polygon points="614,42 636,42 698,242 677,242" />
-            <rect x="576" y="42" width="60" height="18" />
-            <polygon points="598,74 614,74 562,242 542,242" />
-            <polygon points="598,74 614,74 670,242 650,242" />
-            <rect x="573" y="156" width="66" height="14" />
-            <rect x="566" y="175" width="80" height="15" />
-          </g>
-          <g fill="#F5544E">
-            <polygon points="315,266 322,266 303,318 296,318" />
-            <polygon points="326,266 333,266 352,318 345,318" />
-            <rect x="315" y="266" width="18" height="5.5" />
-            <polygon points="321,276 327,276 311,318 305,318" />
-            <polygon points="321,276 327,276 343,318 337,318" />
-            <rect x="312" y="297" width="24" height="4.5" />
-            <rect x="310" y="303" width="28" height="4.5" />
-          </g>
-          <g fill="none" stroke="#F6BE2C" stroke-linecap="square">
-            <path d="M 364 268.5 H 378 C 393 268.5 402 278 402 292 C 402 306 393 315.5 378 315.5 H 364 Z" stroke-width="5.5" />
-            <path d="M 371.5 276 H 377.5 C 388 276 394.5 282.5 394.5 292 C 394.5 301.5 388 308 377.5 308 H 371.5 Z" stroke-width="5" />
-          </g>
-          <g fill="none" stroke="#45B3A8" stroke-linecap="butt">
-            <path d="M 458 276 A 24 24 0 1 0 458 308" stroke-width="5.5" />
-            <path d="M 452 281 A 16.5 16.5 0 1 0 452 303" stroke-width="5" />
-          </g>
-        </svg>
+        <g fill="#F5544E">
+          <rect x="46" y="24" width="19" height="192" />
+          <rect x="70" y="24" width="19" height="94" />
+          <rect x="70" y="128" width="19" height="88" />
+          <rect x="70" y="102" width="84" height="16" />
+          <rect x="70" y="124" width="84" height="16" />
+          <rect x="135" y="42" width="19" height="76" />
+          <rect x="135" y="128" width="19" height="114" />
+          <rect x="159" y="42" width="19" height="200" />
+        </g>
+        <g fill="none" stroke="#F6BE2C">
+          <circle cx="276" cy="134" r="82" stroke-width="19" />
+          <circle cx="276" cy="134" r="57" stroke-width="18" />
+        </g>
+        <g fill="#45B3A8">
+          <rect x="394" y="24" width="19" height="198" />
+          <rect x="418" y="24" width="19" height="174" />
+          <rect x="418" y="179" width="86" height="19" />
+          <rect x="394" y="203" width="110" height="19" />
+        </g>
+        <g fill="#347CF7">
+          <polygon points="576,42 598,42 536,242 515,242" />
+          <polygon points="614,42 636,42 698,242 677,242" />
+          <rect x="576" y="42" width="60" height="18" />
+          <polygon points="598,74 614,74 562,242 542,242" />
+          <polygon points="598,74 614,74 670,242 650,242" />
+          <rect x="573" y="156" width="66" height="14" />
+          <rect x="566" y="175" width="80" height="15" />
+        </g>
+        <g fill="#F5544E">
+          <polygon points="315,266 322,266 303,318 296,318" />
+          <polygon points="326,266 333,266 352,318 345,318" />
+          <rect x="315" y="266" width="18" height="5.5" />
+          <polygon points="321,276 327,276 311,318 305,318" />
+          <polygon points="321,276 327,276 343,318 337,318" />
+          <rect x="312" y="297" width="24" height="4.5" />
+          <rect x="310" y="303" width="28" height="4.5" />
+        </g>
+        <g fill="none" stroke="#F6BE2C" stroke-linecap="square">
+          <path d="M 364 268.5 H 378 C 393 268.5 402 278 402 292 C 402 306 393 315.5 378 315.5 H 364 Z" stroke-width="5.5" />
+          <path d="M 371.5 276 H 377.5 C 388 276 394.5 282.5 394.5 292 C 394.5 301.5 388 308 377.5 308 H 371.5 Z" stroke-width="5" />
+        </g>
+        <g fill="none" stroke="#45B3A8" stroke-linecap="butt">
+          <path d="M 458 276 A 24 24 0 1 0 458 308" stroke-width="5.5" />
+          <path d="M 452 281 A 16.5 16.5 0 1 0 452 303" stroke-width="5" />
+        </g>
+      </svg>
 
-        <!-- Chevron indicator -->
-        <svg id="sidebar-chevron" class="w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="9 18 15 12 9 6" />
-        </svg>
+      <!-- Chevron indicator -->
+      <svg id="sidebar-chevron" class="w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 18 15 12 9 6" />
+      </svg>
+    </button>
+
+    <!-- Expandable Menu Options -->
+    <nav id="sidebar-menu-items" class="hidden flex-col gap-1.5 mt-2.5 pt-2.5 border-t border-slate-200/60 dark:border-slate-700/60">
+      <!-- Home (Front Page) -->
+      <button
+        type="button"
+        onclick="navigateTo('home')"
+        class="theme-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm text-left cursor-pointer"
+      >
+        <span class="w-7 h-7 rounded-lg bg-brand-coral/15 text-brand-coral flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            <polyline points="9 22 9 12 15 12 15 22" />
+          </svg>
+        </span>
+        <span>Home</span>
       </button>
 
-      <!-- Expandable Menu Options -->
-      <nav id="sidebar-menu-items" class="hidden flex-col gap-1.5 mt-2.5 pt-2.5 border-t border-slate-200/60 dark:border-slate-700/60">
-        <!-- Home (Front Page) -->
-        <button
-          type="button"
-          onclick="navigateTo('home')"
-          class="theme-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm text-left cursor-pointer"
-        >
-          <span class="w-7 h-7 rounded-lg bg-brand-coral/15 text-brand-coral flex items-center justify-center shrink-0">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-              <polyline points="9 22 9 12 15 12 15 22" />
-            </svg>
-          </span>
-          <span>Home</span>
-        </button>
+      <!-- Leaderboard -->
+      <button
+        type="button"
+        onclick="navigateTo('leaderboard')"
+        class="theme-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm text-left cursor-pointer"
+      >
+        <span class="w-7 h-7 rounded-lg bg-brand-yellow/20 text-amber-500 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+            <path d="M4 22h16" />
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+          </svg>
+        </span>
+        <span>Leaderboard</span>
+      </button>
 
-        <!-- Leaderboard -->
-        <button
-          type="button"
-          onclick="navigateTo('leaderboard')"
-          class="theme-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm text-left cursor-pointer"
-        >
-          <span class="w-7 h-7 rounded-lg bg-brand-yellow/20 text-amber-500 flex items-center justify-center shrink-0">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
-              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
-              <path d="M4 22h16" />
-              <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
-              <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
-              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
-            </svg>
-          </span>
-          <span>Leaderboard</span>
-        </button>
+      <!-- Change Theme -->
+      <button
+        type="button"
+        onclick="toggleTheme()"
+        class="theme-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm text-left cursor-pointer"
+      >
+        <span class="w-7 h-7 rounded-lg bg-brand-teal/15 text-brand-teal flex items-center justify-center shrink-0">
+          <!-- Sun Icon (shown when in dark mode to switch to light) -->
+          <svg id="theme-icon-sun" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2" /><path d="M12 20v2" />
+            <path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
+            <path d="M2 12h2" /><path d="M20 12h2" />
+            <path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+          </svg>
+          <!-- Moon Icon (shown when in light mode to switch to dark) -->
+          <svg id="theme-icon-moon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </span>
+        <span id="theme-toggle-label">Change theme</span>
+      </button>
+    </nav>
+  </aside>
 
-        <!-- Change Theme -->
-        <button
-          type="button"
-          onclick="toggleTheme()"
-          class="theme-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm text-left cursor-pointer"
-        >
-          <span class="w-7 h-7 rounded-lg bg-brand-teal/15 text-brand-teal flex items-center justify-center shrink-0">
-            <!-- Sun Icon (shown when in dark mode to switch to light) -->
-            <svg id="theme-icon-sun" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="4" />
-              <path d="M12 2v2" /><path d="M12 20v2" />
-              <path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
-              <path d="M2 12h2" /><path d="M20 12h2" />
-              <path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
-            </svg>
-            <!-- Moon Icon (shown when in light mode to switch to dark) -->
-            <svg id="theme-icon-moon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-            </svg>
-          </span>
-          <span id="theme-toggle-label">Change theme</span>
-        </button>
-      </nav>
-    </aside>
+  <!-- ==================== VIEW 2: GUESS THE FLAG PAGE ==================== -->
+  <div id="flag-game-view" class="hidden flex-1 flex flex-col relative w-full min-h-[calc(100vh-4.5rem)]">
 
     <!-- Top & Center Prominent Title (Placeholder slot for future artwork) -->
     <header class="w-full pt-20 sm:pt-10 md:pt-12 px-4 text-center">
@@ -604,33 +625,32 @@
           </div>
         </div>
 
-        <!-- Flag Display Frame -->
+        <!-- Flag Display Card -->
         <div
           id="flag-card-container"
-          class="theme-surface w-full max-w-[360px] sm:max-w-[400px] p-3.5 sm:p-4 rounded-3xl border flex flex-col items-center justify-center"
+          class="theme-surface w-full max-w-md rounded-3xl border p-4 sm:p-6 flex items-center justify-center"
         >
-          <div class="w-full aspect-[3/2] rounded-2xl overflow-hidden border border-slate-300/80 dark:border-slate-600/80 bg-slate-100 dark:bg-slate-800 shadow-inner flex items-center justify-center relative">
+          <div class="w-full aspect-[3/2] rounded-2xl overflow-hidden border" style="border-color: var(--border-subtle);">
             <img
               id="flag-image"
               src=""
-              alt="Guess this country's flag"
-              class="w-full h-full object-cover select-none"
-              draggable="false"
+              alt="Country flag to guess"
+              class="w-full h-full object-cover block"
             />
           </div>
         </div>
 
-        <!-- Feedback Banner & Quick Skip Button -->
-        <div class="min-h-[36px] w-full flex items-center justify-center gap-3">
+        <!-- Feedback Banner -->
+        <div class="min-h-[36px] w-full flex items-center justify-center">
           <p id="flag-feedback-text" class="font-display font-bold text-lg sm:text-xl tracking-wide text-center"></p>
         </div>
 
-        <!-- 4 Multiple-Choice Answer Buttons (2x2 Grid on >=sm, 1 Col on narrow mobile) -->
+        <!-- 4 Multiple-Choice Answer Buttons -->
         <div
           id="flag-options-grid"
           class="w-full grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4"
           role="group"
-          aria-label="Country choices"
+          aria-label="Flag country choices"
         >
           <!-- Populated dynamically per round -->
         </div>
@@ -654,7 +674,7 @@
         </div>
 
         <div>
-          <p class="text-xs font-bold uppercase tracking-widest text-brand-teal mb-1">All 23 Flags Complete</p>
+          <p class="text-xs font-bold uppercase tracking-widest text-brand-blue mb-1">All 23 Flags Complete</p>
           <p id="flag-final-player" class="font-display font-bold text-xl sm:text-2xl mb-1"></p>
           <h2 class="font-display font-bold text-4xl sm:text-5xl">
             <span id="flag-final-score" class="text-brand-blue">0</span>
@@ -698,7 +718,206 @@
 
   </div>
 
-  <!-- ==================== VIEW 3: LEADERBOARD PAGE ==================== -->
+  <!-- ==================== VIEW 3: GUESS THE PHRASE PAGE ==================== -->
+  <div id="phrase-game-view" class="hidden flex-1 flex flex-col relative w-full min-h-[calc(100vh-4.5rem)]">
+
+    <!-- Top & Center Prominent Title -->
+    <header class="w-full pt-20 sm:pt-10 md:pt-12 px-4 text-center">
+      <h1
+        id="guess-phrase-title"
+        class="font-display font-bold text-4xl sm:text-6xl md:text-7xl tracking-tight text-brand-teal drop-shadow-[0_4px_0_rgba(46,142,132,0.18)] select-none"
+      >
+        Guess the Phrase
+      </h1>
+    </header>
+
+    <!-- Game Stage Container (Start Screen / Active 10-Round Chalkboard Gameplay / Final Results) -->
+    <main class="flex-1 flex flex-col items-center justify-center px-4 pt-6 pb-14 w-full max-w-2xl mx-auto">
+
+      <!-- STATE A: START SCREEN -->
+      <div id="phrase-start-screen" class="w-full max-w-sm flex flex-col items-center justify-center text-center my-auto">
+        <p class="text-sm sm:text-base font-semibold tracking-wide uppercase mb-6" style="color: var(--text-secondary);">
+          10 Rounds &middot; Literal Translation Trivia
+        </p>
+
+        <!-- Required Player Name Input -->
+        <div class="w-full mb-5 text-left">
+          <label for="phrase-player-name-input" class="block text-xs font-bold uppercase tracking-wider mb-2 pl-1" style="color: var(--text-secondary);">
+            Player Name
+          </label>
+          <input
+            id="phrase-player-name-input"
+            type="text"
+            maxlength="24"
+            autocomplete="off"
+            placeholder="Enter your name"
+            oninput="clearPhrasePlayerNameError()"
+            onkeydown="if (event.key === 'Enter') { event.preventDefault(); startPhraseGame(); }"
+            class="theme-surface w-full px-4 py-3.5 rounded-2xl border-2 font-sans font-semibold text-base sm:text-lg focus:outline-none focus:border-brand-teal transition-colors"
+            style="border-color: var(--border-subtle);"
+          />
+          <p id="phrase-player-name-error" class="hidden text-brand-coral text-xs font-bold mt-1.5 pl-1">
+            Please enter your name to start.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onclick="startPhraseGame()"
+          class="arcade-btn arcade-btn-teal group w-full flex items-center justify-center gap-3.5 bg-brand-teal text-white font-display font-bold text-2xl sm:text-3xl tracking-wide py-5 px-14 sm:px-16 rounded-2xl shadow-tactileTeal border-2 border-teal-300/40 cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-teal/40"
+        >
+          <svg class="w-7 h-7 text-white fill-current group-hover:scale-110 transition-transform" viewBox="0 0 24 24" aria-hidden="true">
+            <polygon points="6 4 20 12 6 20 6 4" />
+          </svg>
+          <span>Start</span>
+        </button>
+      </div>
+
+      <!-- STATE B: ACTIVE 10-ROUND GAMEPLAY -->
+      <div id="phrase-play-screen" class="hidden w-full flex flex-col items-center gap-5 sm:gap-6">
+
+        <!-- HUD Bar: Round Counter, 10s Countdown Timer & Score -->
+        <div class="theme-surface w-full rounded-2xl border px-4 sm:px-5 py-3.5 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2 text-sm sm:text-base font-bold">
+            <span class="font-display tracking-wide text-brand-teal">
+              Round <span id="phrase-round-num">1</span> <span style="color: var(--text-secondary);">/ 10</span>
+            </span>
+
+            <!-- 10-Second Countdown Readout -->
+            <span
+              id="phrase-timer-badge"
+              class="font-display tracking-wide inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-brand-teal/15 text-brand-teal transition-colors"
+            >
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              <span id="phrase-timer-text">10.0s</span>
+            </span>
+
+            <span class="font-display tracking-wide inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-brand-yellow/20 text-amber-600 dark:text-amber-400">
+              <span>Score:</span>
+              <span id="phrase-score-num">0</span>
+            </span>
+          </div>
+
+          <!-- 10-Second Timer Progress Bar -->
+          <div class="w-full h-2.5 rounded-full overflow-hidden" style="background-color: var(--border-subtle);">
+            <div
+              id="phrase-timer-bar"
+              class="h-full bg-brand-teal rounded-full"
+              style="width: 100%;"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Chalkboard: Left Half = Spanish Phrase, Right Half = Word-for-Word English Translation -->
+        <div
+          id="phrase-board-container"
+          class="chalkboard-surface w-full rounded-3xl p-5 sm:p-7 grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-white/20"
+        >
+          <!-- Half 1: Spanish Phrase -->
+          <div class="pb-5 sm:pb-0 sm:pr-6 flex flex-col items-center justify-center text-center">
+            <span class="text-[11px] font-bold uppercase tracking-widest text-brand-yellow mb-2">
+              Spanish Phrase
+            </span>
+            <p
+              id="phrase-spanish-text"
+              class="chalk-text font-display font-bold text-2xl sm:text-3xl leading-snug text-white"
+            ></p>
+          </div>
+
+          <!-- Half 2: Word-for-Word Literal English Translation -->
+          <div class="pt-5 sm:pt-0 sm:pl-6 flex flex-col items-center justify-center text-center">
+            <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-300 mb-2">
+              Word-for-Word English
+            </span>
+            <p
+              id="phrase-literal-text"
+              class="chalk-text font-display font-semibold text-xl sm:text-2xl leading-snug text-emerald-100"
+            ></p>
+          </div>
+        </div>
+
+        <!-- Feedback Banner -->
+        <div class="min-h-[36px] w-full flex items-center justify-center">
+          <p id="phrase-feedback-text" class="font-display font-bold text-lg sm:text-xl tracking-wide text-center"></p>
+        </div>
+
+        <!-- 4 Multiple-Choice Answer Buttons -->
+        <div
+          id="phrase-options-grid"
+          class="w-full grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4"
+          role="group"
+          aria-label="Phrase meaning choices"
+        >
+          <!-- Populated dynamically per round -->
+        </div>
+
+      </div>
+
+      <!-- STATE C: END-OF-GAME RESULTS SUMMARY -->
+      <div
+        id="phrase-results-screen"
+        class="hidden theme-surface w-full max-w-md rounded-3xl border p-7 sm:p-9 text-center flex flex-col items-center gap-5"
+      >
+        <div class="w-16 h-16 rounded-2xl bg-brand-yellow/20 text-brand-yellow flex items-center justify-center shadow-sm">
+          <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+            <path d="M4 22h16" />
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+          </svg>
+        </div>
+
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest text-brand-teal mb-1">All 10 Phrases Complete</p>
+          <p id="phrase-final-player" class="font-display font-bold text-xl sm:text-2xl mb-1"></p>
+          <h2 class="font-display font-bold text-4xl sm:text-5xl">
+            <span id="phrase-final-score" class="text-brand-teal">0</span>
+            <span style="color: var(--text-secondary);">/ 10</span>
+          </h2>
+        </div>
+
+        <p id="phrase-final-message" class="text-base sm:text-lg font-medium leading-relaxed">
+          Great run! Check out the leaderboard!
+        </p>
+
+        <div class="w-full flex flex-col sm:flex-row gap-3 pt-2">
+          <button
+            type="button"
+            onclick="navigateTo('leaderboard')"
+            class="arcade-btn arcade-btn-yellow flex-1 flex items-center justify-center gap-2.5 bg-brand-yellow text-slate-900 font-display font-bold text-lg py-3.5 px-6 rounded-2xl shadow-tactileYellow border-2 border-amber-300/60 cursor-pointer"
+          >
+            <svg class="w-5 h-5 text-slate-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+              <path d="M4 22h16" />
+              <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+              <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+            </svg>
+            <span>Leaderboard</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="navigateTo('home')"
+            class="theme-nav-item flex-1 flex items-center justify-center gap-2 font-display font-bold text-lg py-3.5 px-6 rounded-2xl border-2 cursor-pointer"
+            style="border-color: var(--border-subtle);"
+          >
+            <span>Home</span>
+          </button>
+        </div>
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- ==================== VIEW 4: LEADERBOARD PAGE ==================== -->
   <div id="leaderboard-view" class="hidden flex-1 flex flex-col relative w-full min-h-[calc(100vh-4.5rem)]">
 
     <!-- Top Navigation Controls: Home & Theme Toggle -->
@@ -744,7 +963,7 @@
           Leaderboard
         </h1>
         <p class="text-sm sm:text-base font-semibold mt-1" style="color: var(--text-secondary);">
-          Guess the Flag High Scores
+          High Scores
         </p>
       </div>
 
@@ -849,59 +1068,108 @@
     }
 
     function toggleTheme() {
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      applyTheme(isDark ? 'light' : 'dark');
+      const currentTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
     }
 
-    (function initTheme() {
+    function initTheme() {
+      let savedTheme = null;
       try {
-        const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
-        if (savedTheme === 'dark' || savedTheme === 'light') {
-          applyTheme(savedTheme);
-          return;
-        }
+        savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
       } catch (err) {
-        // Ignore storage access restrictions
+        console.warn('Unable to read saved theme preference:', err);
       }
-      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      applyTheme(prefersDark ? 'dark' : 'light');
-    })();
 
-    /* ==================== PAGE ROUTING (HOME <-> GUESS THE FLAG <-> LEADERBOARD) ==================== */
+      if (savedTheme === 'dark' || savedTheme === 'light') {
+        applyTheme(savedTheme);
+      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        applyTheme('dark');
+      } else {
+        applyTheme('light');
+      }
+    }
+
+    initTheme();
+
+    /* ==================== PAGE ROUTING (HOME <-> GAMES <-> LEADERBOARD) ==================== */
+    function safePushState(state, hashValue) {
+      // Sandboxed blob/preview iframes disallow pushState across origin/blob URLs
+      if (window.location.protocol === 'blob:') {
+        try {
+          window.location.hash = hashValue || '';
+        } catch (err) {
+          // Ignore hash assignment restrictions in sandboxed environments
+        }
+        return;
+      }
+
+      try {
+        const targetUrl = hashValue
+          ? `${window.location.pathname}${window.location.search}${hashValue}`
+          : `${window.location.pathname}${window.location.search}`;
+        history.pushState(state, '', targetUrl);
+      } catch (err) {
+        console.warn('Skipping history.pushState in restricted frame:', err);
+      }
+    }
+
     function navigateTo(page) {
       const homeView = document.getElementById('home-view');
       const flagGameView = document.getElementById('flag-game-view');
+      const phraseGameView = document.getElementById('phrase-game-view');
       const leaderboardView = document.getElementById('leaderboard-view');
+      const sideDrawer = document.getElementById('side-drawer');
 
       if (page === 'guess-the-flag') {
+        clearAllPhraseTimers();
         homeView.classList.add('hidden');
+        phraseGameView.classList.add('hidden');
         leaderboardView.classList.add('hidden');
         flagGameView.classList.remove('hidden');
+        sideDrawer.classList.remove('hidden');
         document.title = 'Guess the Flag — HOLA ADC';
         resetFlagGameToStart();
         if (window.location.hash !== '#guess-the-flag') {
-          history.pushState({ page: 'guess-the-flag' }, '', '#guess-the-flag');
+          safePushState({ page: 'guess-the-flag' }, '#guess-the-flag');
         }
-      } else if (page === 'leaderboard') {
+      } else if (page === 'guess-the-phrase') {
         clearAllFlagTimers();
         homeView.classList.add('hidden');
         flagGameView.classList.add('hidden');
+        leaderboardView.classList.add('hidden');
+        phraseGameView.classList.remove('hidden');
+        sideDrawer.classList.remove('hidden');
+        document.title = 'Guess the Phrase — HOLA ADC';
+        resetPhraseGameToStart();
+        if (window.location.hash !== '#guess-the-phrase') {
+          safePushState({ page: 'guess-the-phrase' }, '#guess-the-phrase');
+        }
+      } else if (page === 'leaderboard') {
+        clearAllFlagTimers();
+        clearAllPhraseTimers();
+        homeView.classList.add('hidden');
+        flagGameView.classList.add('hidden');
+        phraseGameView.classList.add('hidden');
         leaderboardView.classList.remove('hidden');
+        sideDrawer.classList.remove('hidden');
         setSidebarState(false);
         document.title = 'Leaderboard — HOLA ADC';
         renderLeaderboard();
         if (window.location.hash !== '#leaderboard') {
-          history.pushState({ page: 'leaderboard' }, '', '#leaderboard');
+          safePushState({ page: 'leaderboard' }, '#leaderboard');
         }
       } else {
         clearAllFlagTimers();
+        clearAllPhraseTimers();
         flagGameView.classList.add('hidden');
+        phraseGameView.classList.add('hidden');
         leaderboardView.classList.add('hidden');
+        sideDrawer.classList.add('hidden');
         homeView.classList.remove('hidden');
         document.title = 'HOLA ADC — Mini Games';
         setSidebarState(false);
         if (window.location.hash) {
-          history.pushState({ page: 'home' }, '', window.location.pathname + window.location.search);
+          safePushState({ page: 'home' }, '');
         }
       }
     }
@@ -910,6 +1178,8 @@
     window.addEventListener('popstate', () => {
       if (window.location.hash === '#guess-the-flag') {
         navigateTo('guess-the-flag');
+      } else if (window.location.hash === '#guess-the-phrase') {
+        navigateTo('guess-the-phrase');
       } else if (window.location.hash === '#leaderboard') {
         navigateTo('leaderboard');
       } else {
@@ -1168,9 +1438,13 @@
       flagGameState.answered = false;
 
       clearPlayerNameError();
-      document.getElementById('flag-start-screen').classList.remove('hidden');
-      document.getElementById('flag-play-screen').classList.add('hidden');
-      document.getElementById('flag-results-screen').classList.add('hidden');
+      const startScreen = document.getElementById('flag-start-screen');
+      const playScreen = document.getElementById('flag-play-screen');
+      const resultsScreen = document.getElementById('flag-results-screen');
+
+      if (startScreen) startScreen.classList.remove('hidden');
+      if (playScreen) playScreen.classList.add('hidden');
+      if (resultsScreen) resultsScreen.classList.add('hidden');
     }
 
     function startFlagGame() {
@@ -1197,9 +1471,13 @@
       flagGameState.score = 0;
       flagGameState.answered = false;
 
-      document.getElementById('flag-start-screen').classList.add('hidden');
-      document.getElementById('flag-results-screen').classList.add('hidden');
-      document.getElementById('flag-play-screen').classList.remove('hidden');
+      const startScreen = document.getElementById('flag-start-screen');
+      const resultsScreen = document.getElementById('flag-results-screen');
+      const playScreen = document.getElementById('flag-play-screen');
+
+      if (startScreen) startScreen.classList.add('hidden');
+      if (resultsScreen) resultsScreen.classList.add('hidden');
+      if (playScreen) playScreen.classList.remove('hidden');
 
       renderFlagRound();
     }
@@ -1256,28 +1534,37 @@
       flagGameState.answered = false;
 
       const currentCountry = flagGameState.deck[flagGameState.currentIndex];
+      if (!currentCountry) return;
 
-      // Update HUD
-      document.getElementById('flag-round-num').textContent = String(flagGameState.currentIndex + 1);
-      document.getElementById('flag-score-num').textContent = String(flagGameState.score);
+      // Update HUD safely
+      const roundNumEl = document.getElementById('flag-round-num');
+      const scoreNumEl = document.getElementById('flag-score-num');
+      if (roundNumEl) roundNumEl.textContent = String(flagGameState.currentIndex + 1);
+      if (scoreNumEl) scoreNumEl.textContent = String(flagGameState.score);
 
-      // Reset Feedback & Next Button
+      // Reset Feedback safely
       const feedbackEl = document.getElementById('flag-feedback-text');
-      feedbackEl.textContent = '';
-      feedbackEl.className = 'font-display font-bold text-lg sm:text-xl tracking-wide text-center';
+      if (feedbackEl) {
+        feedbackEl.textContent = '';
+        feedbackEl.className = 'font-display font-bold text-lg sm:text-xl tracking-wide text-center';
+      }
 
       // Update Flag Image with pop-in animation
       const cardContainer = document.getElementById('flag-card-container');
       const flagImg = document.getElementById('flag-image');
-      cardContainer.classList.remove('flag-animate-in');
-      void cardContainer.offsetWidth;
-      cardContainer.classList.add('flag-animate-in');
+      if (cardContainer) {
+        cardContainer.classList.remove('flag-animate-in');
+        void cardContainer.offsetWidth;
+        cardContainer.classList.add('flag-animate-in');
+      }
 
-      flagImg.onerror = function () {
-        this.onerror = null;
-        this.src = `https://placehold.co/600x400/1E293B/FFFFFF?text=${encodeURIComponent(currentCountry.code.toUpperCase())}`;
-      };
-      flagImg.src = `https://flagcdn.com/${currentCountry.code}.svg`;
+      if (flagImg) {
+        flagImg.onerror = function () {
+          this.onerror = null;
+          this.src = `https://placehold.co/600x400/1E293B/FFFFFF?text=${encodeURIComponent(currentCountry.code.toUpperCase())}`;
+        };
+        flagImg.src = `https://flagcdn.com/${currentCountry.code}.svg`;
+      }
 
       // Pick 3 distinct random wrong answers from the remaining 22 countries
       const wrongPool = HISPANIC_LATINO_COUNTRIES.filter(c => c.code !== currentCountry.code);
@@ -1286,22 +1573,24 @@
 
       // Render 4 tactile choice buttons
       const optionsGrid = document.getElementById('flag-options-grid');
-      optionsGrid.innerHTML = '';
+      if (optionsGrid) {
+        optionsGrid.innerHTML = '';
 
-      roundChoices.forEach((choice, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.dataset.code = choice.code;
-        btn.className = 'option-btn w-full flex items-center gap-3 px-4 py-3.5 sm:py-4 rounded-2xl font-sans font-bold text-base sm:text-lg text-left cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-blue/40';
-        btn.innerHTML = `
-          <span class="w-7 h-7 rounded-lg bg-brand-blue/12 text-brand-blue font-display font-bold text-sm flex items-center justify-center shrink-0">
-            ${idx + 1}
-          </span>
-          <span class="truncate">${choice.name}</span>
-        `;
-        btn.addEventListener('click', () => handleFlagGuess(choice.code, btn));
-        optionsGrid.appendChild(btn);
-      });
+        roundChoices.forEach((choice, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.code = choice.code;
+          btn.className = 'option-btn w-full flex items-center gap-3 px-4 py-3.5 sm:py-4 rounded-2xl font-sans font-bold text-base sm:text-lg text-left cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-blue/40';
+          btn.innerHTML = `
+            <span class="w-7 h-7 rounded-lg bg-brand-blue/12 text-brand-blue font-display font-bold text-sm flex items-center justify-center shrink-0">
+              ${idx + 1}
+            </span>
+            <span class="truncate">${escapeHtml(choice.name)}</span>
+          `;
+          btn.addEventListener('click', () => handleFlagGuess(choice.code, btn));
+          optionsGrid.appendChild(btn);
+        });
+      }
 
       // Start 10-second timer for this round
       startRoundCountdown();
@@ -1313,6 +1602,8 @@
       clearRoundCountdownTimer();
 
       const currentCountry = flagGameState.deck[flagGameState.currentIndex];
+      if (!currentCountry) return;
+
       const allButtons = Array.from(document.querySelectorAll('#flag-options-grid .option-btn'));
 
       allButtons.forEach(btn => {
@@ -1325,9 +1616,10 @@
       });
 
       const feedbackEl = document.getElementById('flag-feedback-text');
-
-      feedbackEl.textContent = `Time's up! It was ${currentCountry.name}`;
-      feedbackEl.classList.add('text-brand-coral');
+      if (feedbackEl) {
+        feedbackEl.textContent = `Time's up! It was ${currentCountry.name}`;
+        feedbackEl.classList.add('text-brand-coral');
+      }
 
       flagGameState.advanceTimer = setTimeout(() => {
         advanceFlagRound();
@@ -1340,6 +1632,8 @@
       clearRoundCountdownTimer();
 
       const currentCountry = flagGameState.deck[flagGameState.currentIndex];
+      if (!currentCountry) return;
+
       const isCorrect = selectedCode === currentCountry.code;
       const allButtons = Array.from(document.querySelectorAll('#flag-options-grid .option-btn'));
 
@@ -1359,10 +1653,13 @@
 
       if (isCorrect) {
         flagGameState.score += 1;
-        document.getElementById('flag-score-num').textContent = String(flagGameState.score);
-        feedbackEl.textContent = '¡Correcto!';
-        feedbackEl.classList.add('text-emerald-500');
-      } else {
+        const scoreNumEl = document.getElementById('flag-score-num');
+        if (scoreNumEl) scoreNumEl.textContent = String(flagGameState.score);
+        if (feedbackEl) {
+          feedbackEl.textContent = '¡Correcto!';
+          feedbackEl.classList.add('text-emerald-500');
+        }
+      } else if (feedbackEl) {
         feedbackEl.textContent = `It was ${currentCountry.name}`;
         feedbackEl.classList.add('text-brand-coral');
       }
@@ -1385,50 +1682,400 @@
 
     function showFlagResults() {
       clearAllFlagTimers();
-      document.getElementById('flag-play-screen').classList.add('hidden');
-      document.getElementById('flag-results-screen').classList.remove('hidden');
+      const playScreen = document.getElementById('flag-play-screen');
+      const resultsScreen = document.getElementById('flag-results-screen');
+      if (playScreen) playScreen.classList.add('hidden');
+      if (resultsScreen) resultsScreen.classList.remove('hidden');
 
       const score = flagGameState.score;
       const total = flagGameState.deck.length;
 
       recordLeaderboardScore(flagGameState.playerName, score, total);
 
-      document.getElementById('flag-final-player').textContent = flagGameState.playerName;
-      document.getElementById('flag-final-score').textContent = String(score);
+      const finalPlayerEl = document.getElementById('flag-final-player');
+      const finalScoreEl = document.getElementById('flag-final-score');
+      if (finalPlayerEl) finalPlayerEl.textContent = flagGameState.playerName;
+      if (finalScoreEl) finalScoreEl.textContent = String(score);
 
       const messageEl = document.getElementById('flag-final-message');
-      if (score === total) {
-        messageEl.textContent = '¡Perfecto! You nailed every single Hispanic & Latino flag!';
-      } else if (score >= 18) {
-        messageEl.textContent = '¡Excelente! You really know your flags!';
-      } else if (score >= 12) {
-        messageEl.textContent = '¡Buen trabajo! Solid score across all 23 flags!';
-      } else {
-        messageEl.textContent = '¡Buen intento! Check out the leaderboard to see how you stack up!';
+      if (messageEl) {
+        if (score === total) {
+          messageEl.textContent = '¡Perfecto! You nailed every single Hispanic & Latino flag!';
+        } else if (score >= 18) {
+          messageEl.textContent = '¡Excelente! You really know your flags!';
+        } else if (score >= 12) {
+          messageEl.textContent = '¡Buen trabajo! Solid score across all 23 flags!';
+        } else {
+          messageEl.textContent = '¡Buen intento! Check out the leaderboard to see how you stack up!';
+        }
       }
     }
 
-    // Initialize initial route if hash is present
-    if (window.location.hash === '#guess-the-flag') {
-      navigateTo('guess-the-flag');
-    } else if (window.location.hash === '#leaderboard') {
-      navigateTo('leaderboard');
+    /* ==================== GUESS THE PHRASE GAME (10 ROUNDS, LITERAL TRANSLATIONS) ==================== */
+    const SPANISH_LITERAL_PHRASES = [
+      {
+        spanish: 'Tomar el pelo',
+        literal: 'To take the hair',
+        meaning: 'To pull someone’s leg / tease or joke with someone'
+      },
+      {
+        spanish: 'Estar en las nubes',
+        literal: 'To be in the clouds',
+        meaning: 'To daydream / have your head in the clouds'
+      },
+      {
+        spanish: 'Costar un ojo de la cara',
+        literal: 'To cost an eye from the face',
+        meaning: 'To cost an arm and a leg / be very expensive'
+      },
+      {
+        spanish: 'No tener pelos en la lengua',
+        literal: 'To not have hairs on the tongue',
+        meaning: 'To speak bluntly / not mince words'
+      },
+      {
+        spanish: 'Meter la pata',
+        literal: 'To put the paw/leg in',
+        meaning: 'To make a blunder / put your foot in your mouth'
+      },
+      {
+        spanish: 'Dar en el clavo',
+        literal: 'To hit in the nail',
+        meaning: 'To hit the nail on the head / get it exactly right'
+      },
+      {
+        spanish: 'Ser pan comido',
+        literal: 'To be eaten bread',
+        meaning: 'To be a piece of cake / very easy'
+      },
+      {
+        spanish: 'Ponerse las pilas',
+        literal: 'To put the batteries on oneself',
+        meaning: 'To get into gear / get motivated and act fast'
+      },
+      {
+        spanish: 'A palabras necias, oídos sordos',
+        literal: 'To foolish words, deaf ears',
+        meaning: 'Ignore foolish talk / pay no mind to nonsense'
+      },
+      {
+        spanish: 'Buscarle tres pies al gato',
+        literal: 'To look for three feet on the cat',
+        meaning: 'To overcomplicate things / look for trouble where there is none'
+      },
+      {
+        spanish: 'Dormirse en los laureles',
+        literal: 'To fall asleep on the laurels',
+        meaning: 'To rest on your laurels / become complacent'
+      },
+      {
+        spanish: 'Echarle leña al fuego',
+        literal: 'To throw firewood to the fire',
+        meaning: 'To add fuel to the fire / escalate an argument'
+      }
+    ];
+
+    const phraseGameState = {
+      playerName: '',
+      deck: [],
+      currentIndex: 0,
+      score: 0,
+      answered: false,
+      advanceTimer: null,
+      roundTimerInterval: null,
+      roundDeadline: 0
+    };
+
+    function clearPhraseAdvanceTimer() {
+      if (phraseGameState.advanceTimer) {
+        clearTimeout(phraseGameState.advanceTimer);
+        phraseGameState.advanceTimer = null;
+      }
     }
 
-    // Keyboard shortcuts (1-4 to answer, Space/Enter to advance after answering)
-    document.addEventListener('keydown', (e) => {
-      const playScreen = document.getElementById('flag-play-screen');
-      if (playScreen.classList.contains('hidden')) return;
+    function clearPhraseCountdownTimer() {
+      if (phraseGameState.roundTimerInterval) {
+        clearInterval(phraseGameState.roundTimerInterval);
+        phraseGameState.roundTimerInterval = null;
+      }
+    }
 
-      if (!flagGameState.answered && ['1', '2', '3', '4'].includes(e.key)) {
-        const index = Number(e.key) - 1;
-        const buttons = document.querySelectorAll('#flag-options-grid .option-btn');
-        if (buttons[index]) {
-          buttons[index].click();
+    function clearAllPhraseTimers() {
+      clearPhraseAdvanceTimer();
+      clearPhraseCountdownTimer();
+    }
+
+    function clearPhrasePlayerNameError() {
+      const nameInput = document.getElementById('phrase-player-name-input');
+      const nameError = document.getElementById('phrase-player-name-error');
+      if (nameInput) {
+        nameInput.classList.remove('input-shake');
+      }
+      if (nameError) {
+        nameError.classList.add('hidden');
+      }
+    }
+
+    function resetPhraseGameToStart() {
+      clearAllPhraseTimers();
+      phraseGameState.deck = [];
+      phraseGameState.currentIndex = 0;
+      phraseGameState.score = 0;
+      phraseGameState.answered = false;
+
+      clearPhrasePlayerNameError();
+      const startScreen = document.getElementById('phrase-start-screen');
+      const playScreen = document.getElementById('phrase-play-screen');
+      const resultsScreen = document.getElementById('phrase-results-screen');
+
+      if (startScreen) startScreen.classList.remove('hidden');
+      if (playScreen) playScreen.classList.add('hidden');
+      if (resultsScreen) resultsScreen.classList.add('hidden');
+    }
+
+    function startPhraseGame() {
+      const nameInput = document.getElementById('phrase-player-name-input');
+      const nameError = document.getElementById('phrase-player-name-error');
+      const trimmedName = (nameInput ? nameInput.value : '').trim();
+
+      if (!trimmedName) {
+        if (nameError) nameError.classList.remove('hidden');
+        if (nameInput) {
+          nameInput.classList.remove('input-shake');
+          void nameInput.offsetWidth;
+          nameInput.classList.add('input-shake');
+          nameInput.focus();
         }
-      } else if (flagGameState.answered && (e.key === 'Enter' || e.key === ' ')) {
-        e.preventDefault();
-        advanceFlagRound();
+        return;
+      }
+
+      clearPhrasePlayerNameError();
+      clearAllPhraseTimers();
+      phraseGameState.playerName = trimmedName;
+      phraseGameState.deck = shuffleArray(SPANISH_LITERAL_PHRASES).slice(0, 10);
+      phraseGameState.currentIndex = 0;
+      phraseGameState.score = 0;
+      phraseGameState.answered = false;
+
+      const startScreen = document.getElementById('phrase-start-screen');
+      const resultsScreen = document.getElementById('phrase-results-screen');
+      const playScreen = document.getElementById('phrase-play-screen');
+
+      if (startScreen) startScreen.classList.add('hidden');
+      if (resultsScreen) resultsScreen.classList.add('hidden');
+      if (playScreen) playScreen.classList.remove('hidden');
+
+      renderPhraseRound();
+    }
+
+    function updatePhraseTimerUI(remainingMs) {
+      const clampedMs = Math.max(0, remainingMs);
+      const secondsStr = (clampedMs / 1000).toFixed(1) + 's';
+      const pct = (clampedMs / ROUND_TIME_LIMIT_MS) * 100;
+
+      const timerText = document.getElementById('phrase-timer-text');
+      const timerBar = document.getElementById('phrase-timer-bar');
+      const timerBadge = document.getElementById('phrase-timer-badge');
+
+      if (timerText) timerText.textContent = secondsStr;
+      if (timerBar) timerBar.style.width = `${pct}%`;
+
+      if (timerBadge && timerBar) {
+        if (clampedMs <= 3000) {
+          timerBadge.className = 'font-display tracking-wide inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-brand-coral/15 text-brand-coral transition-colors';
+          timerBar.className = 'h-full bg-brand-coral rounded-full';
+        } else if (clampedMs <= 6000) {
+          timerBadge.className = 'font-display tracking-wide inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-brand-yellow/20 text-amber-600 dark:text-amber-400 transition-colors';
+          timerBar.className = 'h-full bg-brand-yellow rounded-full';
+        } else {
+          timerBadge.className = 'font-display tracking-wide inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-brand-teal/15 text-brand-teal transition-colors';
+          timerBar.className = 'h-full bg-brand-teal rounded-full';
+        }
+      }
+    }
+
+    function startPhraseCountdown() {
+      clearPhraseCountdownTimer();
+      phraseGameState.roundDeadline = performance.now() + ROUND_TIME_LIMIT_MS;
+      updatePhraseTimerUI(ROUND_TIME_LIMIT_MS);
+
+      phraseGameState.roundTimerInterval = setInterval(() => {
+        if (phraseGameState.answered) {
+          clearPhraseCountdownTimer();
+          return;
+        }
+        const remaining = phraseGameState.roundDeadline - performance.now();
+        if (remaining <= 0) {
+          updatePhraseTimerUI(0);
+          clearPhraseCountdownTimer();
+          handlePhraseTimeout();
+        } else {
+          updatePhraseTimerUI(remaining);
+        }
+      }, 50);
+    }
+
+    function renderPhraseRound() {
+      clearAllPhraseTimers();
+      phraseGameState.answered = false;
+
+      const currentPhrase = phraseGameState.deck[phraseGameState.currentIndex];
+
+      document.getElementById('phrase-round-num').textContent = String(phraseGameState.currentIndex + 1);
+      document.getElementById('phrase-score-num').textContent = String(phraseGameState.score);
+
+      const feedbackEl = document.getElementById('phrase-feedback-text');
+      feedbackEl.textContent = '';
+      feedbackEl.className = 'font-display font-bold text-lg sm:text-xl tracking-wide text-center';
+
+      const boardContainer = document.getElementById('phrase-board-container');
+      boardContainer.classList.remove('flag-animate-in');
+      void boardContainer.offsetWidth;
+      boardContainer.classList.add('flag-animate-in');
+
+      document.getElementById('phrase-spanish-text').textContent = `"${currentPhrase.spanish}"`;
+      document.getElementById('phrase-literal-text').textContent = `"${currentPhrase.literal}"`;
+
+      // Pick 3 random wrong answers from the meanings of other phrases
+      const wrongPool = SPANISH_LITERAL_PHRASES.filter(p => p.meaning !== currentPhrase.meaning);
+      const randomWrong = shuffleArray(wrongPool).slice(0, 3);
+      const roundChoices = shuffleArray([currentPhrase, ...randomWrong]);
+
+      const optionsGrid = document.getElementById('phrase-options-grid');
+      optionsGrid.innerHTML = '';
+
+      roundChoices.forEach((choice, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.meaning = choice.meaning;
+        btn.className = 'option-btn w-full flex items-center gap-3 px-4 py-3.5 sm:py-4 rounded-2xl font-sans font-bold text-sm sm:text-base text-left cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-teal/40';
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg bg-brand-teal/15 text-brand-teal font-display font-bold text-sm flex items-center justify-center shrink-0">
+            ${idx + 1}
+          </span>
+          <span>${escapeHtml(choice.meaning)}</span>
+        `;
+        btn.addEventListener('click', () => handlePhraseGuess(choice.meaning, btn));
+        optionsGrid.appendChild(btn);
+      });
+
+      startPhraseCountdown();
+    }
+
+    function handlePhraseTimeout() {
+      if (phraseGameState.answered) return;
+      phraseGameState.answered = true;
+      clearPhraseCountdownTimer();
+
+      const currentPhrase = phraseGameState.deck[phraseGameState.currentIndex];
+      const allButtons = Array.from(document.querySelectorAll('#phrase-options-grid .option-btn'));
+
+      allButtons.forEach(btn => {
+        btn.disabled = true;
+        if (btn.dataset.meaning === currentPhrase.meaning) {
+          btn.classList.add('option-correct');
+        } else {
+          btn.classList.add('option-dimmed');
+        }
+      });
+
+      const feedbackEl = document.getElementById('phrase-feedback-text');
+      feedbackEl.textContent = `Time's up! Meaning: ${currentPhrase.meaning}`;
+      feedbackEl.classList.add('text-brand-coral');
+
+      phraseGameState.advanceTimer = setTimeout(() => {
+        advancePhraseRound();
+      }, 3000);
+    }
+
+    function handlePhraseGuess(selectedMeaning, clickedBtn) {
+      if (phraseGameState.answered) return;
+      phraseGameState.answered = true;
+      clearPhraseCountdownTimer();
+
+      const currentPhrase = phraseGameState.deck[phraseGameState.currentIndex];
+      const isCorrect = selectedMeaning === currentPhrase.meaning;
+      const allButtons = Array.from(document.querySelectorAll('#phrase-options-grid .option-btn'));
+
+      allButtons.forEach(btn => {
+        btn.disabled = true;
+        if (btn.dataset.meaning === currentPhrase.meaning) {
+          btn.classList.add('option-correct');
+        } else if (btn === clickedBtn && !isCorrect) {
+          btn.classList.add('option-wrong');
+        } else {
+          btn.classList.add('option-dimmed');
+        }
+      });
+
+      const feedbackEl = document.getElementById('phrase-feedback-text');
+      if (isCorrect) {
+        phraseGameState.score += 1;
+        document.getElementById('phrase-score-num').textContent = String(phraseGameState.score);
+        feedbackEl.textContent = '¡Correcto!';
+        feedbackEl.classList.add('text-emerald-500');
+      } else {
+        feedbackEl.textContent = `Actual meaning: ${currentPhrase.meaning}`;
+        feedbackEl.classList.add('text-brand-coral');
+      }
+
+      phraseGameState.advanceTimer = setTimeout(() => {
+        advancePhraseRound();
+      }, 3000);
+    }
+
+    function advancePhraseRound() {
+      clearAllPhraseTimers();
+      phraseGameState.currentIndex += 1;
+
+      if (phraseGameState.currentIndex >= phraseGameState.deck.length) {
+        showPhraseResults();
+      } else {
+        renderPhraseRound();
+      }
+    }
+
+    function showPhraseResults() {
+      clearAllPhraseTimers();
+      document.getElementById('phrase-play-screen').classList.add('hidden');
+      document.getElementById('phrase-results-screen').classList.remove('hidden');
+
+      const score = phraseGameState.score;
+      const total = phraseGameState.deck.length;
+
+      recordLeaderboardScore(phraseGameState.playerName, score, total);
+
+      document.getElementById('phrase-final-player').textContent = phraseGameState.playerName;
+      document.getElementById('phrase-final-score').textContent = String(score);
+
+      const messageEl = document.getElementById('phrase-final-message');
+      if (score === total) {
+        messageEl.textContent = '¡Increíble! You decoded every single literal translation!';
+      } else if (score >= 7) {
+        messageEl.textContent = '¡Muy bien! You really know your Spanish idioms!';
+      } else if (score >= 4) {
+        messageEl.textContent = '¡Buen trabajo! Those literal translations are tricky!';
+      } else {
+        messageEl.textContent = '¡Buen intento! Literal translations can be wild!';
+      }
+    }
+
+    // Keyboard shortcuts (1-4 to answer) for both games
+    document.addEventListener('keydown', (e) => {
+      if (!['1', '2', '3', '4'].includes(e.key)) return;
+      const index = Number(e.key) - 1;
+
+      const flagPlayScreen = document.getElementById('flag-play-screen');
+      if (flagPlayScreen && !flagPlayScreen.classList.contains('hidden') && !flagGameState.answered) {
+        const buttons = document.querySelectorAll('#flag-options-grid .option-btn');
+        if (buttons[index]) buttons[index].click();
+        return;
+      }
+
+      const phrasePlayScreen = document.getElementById('phrase-play-screen');
+      if (phrasePlayScreen && !phrasePlayScreen.classList.contains('hidden') && !phraseGameState.answered) {
+        const buttons = document.querySelectorAll('#phrase-options-grid .option-btn');
+        if (buttons[index]) buttons[index].click();
       }
     });
   </script>
