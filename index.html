@@ -327,8 +327,7 @@
       <div class="w-full flex justify-center">
         <button
           type="button"
-          data-game="Leaderboard"
-          onclick="handleGamePlaceholder(this)"
+          onclick="navigateTo('leaderboard')"
           class="arcade-btn arcade-btn-yellow group relative w-full sm:w-auto sm:min-w-[270px] flex items-center justify-center gap-3.5 bg-brand-yellow text-slate-900 font-display font-bold text-xl sm:text-2xl tracking-wide py-4 px-8 rounded-2xl shadow-tactileYellow border-2 border-amber-300/60 cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-yellow/50"
         >
           <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-slate-900/10 group-hover:scale-110 transition-transform" aria-hidden="true">
@@ -474,8 +473,7 @@
         <!-- Leaderboard -->
         <button
           type="button"
-          data-game="Leaderboard"
-          onclick="handleGamePlaceholder(this)"
+          onclick="navigateTo('leaderboard')"
           class="theme-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm text-left cursor-pointer"
         >
           <span class="w-7 h-7 rounded-lg bg-brand-yellow/20 text-amber-500 flex items-center justify-center shrink-0">
@@ -682,8 +680,7 @@
         <div class="w-full flex flex-col sm:flex-row gap-3 pt-2">
           <button
             type="button"
-            data-game="Leaderboard"
-            onclick="handleGamePlaceholder(this)"
+            onclick="navigateTo('leaderboard')"
             class="arcade-btn arcade-btn-yellow flex-1 flex items-center justify-center gap-2.5 bg-brand-yellow text-slate-900 font-display font-bold text-lg py-3.5 px-6 rounded-2xl shadow-tactileYellow border-2 border-amber-300/60 cursor-pointer"
           >
             <svg class="w-5 h-5 text-slate-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -708,6 +705,79 @@
         </div>
       </div>
 
+    </main>
+
+  </div>
+
+  <!-- ==================== VIEW 3: LEADERBOARD PAGE ==================== -->
+  <div id="leaderboard-view" class="hidden flex-1 flex flex-col relative w-full min-h-[calc(100vh-4.5rem)]">
+
+    <!-- Top Navigation Controls: Home & Theme Toggle -->
+    <header class="w-full pt-6 px-4 sm:px-6 max-w-2xl mx-auto flex items-center justify-between gap-3">
+      <button
+        type="button"
+        onclick="navigateTo('home')"
+        class="theme-surface theme-nav-item inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border font-semibold text-sm cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+      >
+        <svg class="w-4 h-4 text-brand-coral" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          <polyline points="9 22 9 12 15 12 15 22" />
+        </svg>
+        <span>Home</span>
+      </button>
+
+      <button
+        type="button"
+        onclick="toggleTheme()"
+        aria-label="Change theme"
+        class="theme-surface theme-nav-item inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal"
+      >
+        <span class="w-5 h-5 rounded-full bg-brand-teal/15 text-brand-teal flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg id="lb-theme-icon-sun" class="hidden w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2" /><path d="M12 20v2" />
+            <path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
+            <path d="M2 12h2" /><path d="M20 12h2" />
+            <path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+          </svg>
+          <svg id="lb-theme-icon-moon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </span>
+        <span>Change theme</span>
+      </button>
+    </header>
+
+    <!-- Leaderboard Title & Ranked Scores -->
+    <main class="flex-1 flex flex-col items-center justify-start px-4 pt-6 pb-14 w-full max-w-2xl mx-auto">
+      <div class="text-center mb-6 sm:mb-8">
+        <h1 class="font-display font-bold text-4xl sm:text-6xl tracking-tight text-brand-yellow drop-shadow-[0_4px_0_rgba(209,154,19,0.2)]">
+          Leaderboard
+        </h1>
+        <p class="text-sm sm:text-base font-semibold mt-1" style="color: var(--text-secondary);">
+          Guess the Flag High Scores
+        </p>
+      </div>
+
+      <div class="theme-surface w-full rounded-3xl border p-4 sm:p-6">
+        <div id="leaderboard-list" class="flex flex-col gap-2.5">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div id="leaderboard-empty" class="hidden py-10 px-4 text-center">
+          <p class="font-display font-bold text-xl mb-1">No scores yet!</p>
+          <p class="text-sm mb-5" style="color: var(--text-secondary);">
+            Finish a round of Guess the Flag to claim the top spot.
+          </p>
+          <button
+            type="button"
+            onclick="navigateTo('guess-the-flag')"
+            class="arcade-btn arcade-btn-blue inline-flex items-center justify-center gap-2 bg-brand-blue text-white font-display font-bold text-base py-3 px-6 rounded-2xl shadow-tactileBlue cursor-pointer"
+          >
+            <span>Play Guess the Flag</span>
+          </button>
+        </div>
+      </div>
     </main>
 
   </div>
@@ -761,53 +831,83 @@
       const root = document.documentElement;
       const sunIcons = [
         document.getElementById('theme-icon-sun'),
-        document.getElementById('home-theme-icon-sun')
+        document.getElementById('home-theme-icon-sun'),
+        document.getElementById('lb-theme-icon-sun')
       ];
       const moonIcons = [
         document.getElementById('theme-icon-moon'),
-        document.getElementById('home-theme-icon-moon')
+        document.getElementById('home-theme-icon-moon'),
+        document.getElementById('lb-theme-icon-moon')
       ];
 
       if (theme === 'dark') {
         root.setAttribute('data-theme', 'dark');
+        root.classList.add('dark');
         sunIcons.forEach(icon => icon && icon.classList.remove('hidden'));
         moonIcons.forEach(icon => icon && icon.classList.add('hidden'));
       } else {
         root.removeAttribute('data-theme');
+        root.classList.remove('dark');
         sunIcons.forEach(icon => icon && icon.classList.add('hidden'));
         moonIcons.forEach(icon => icon && icon.classList.remove('hidden'));
+      }
+
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, theme);
+      } catch (err) {
+        console.warn('Unable to persist theme preference:', err);
       }
     }
 
     function toggleTheme() {
       const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      const nextTheme = isDark ? 'light' : 'dark';
-      localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
-      applyTheme(nextTheme);
+      applyTheme(isDark ? 'light' : 'dark');
     }
 
-    // Initialize saved theme on load
     (function initTheme() {
-      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'light';
-      applyTheme(savedTheme);
+      try {
+        const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+        if (savedTheme === 'dark' || savedTheme === 'light') {
+          applyTheme(savedTheme);
+          return;
+        }
+      } catch (err) {
+        // Ignore storage access restrictions
+      }
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(prefersDark ? 'dark' : 'light');
     })();
 
-    /* ==================== PAGE ROUTING (HOME <-> GUESS THE FLAG) ==================== */
+    /* ==================== PAGE ROUTING (HOME <-> GUESS THE FLAG <-> LEADERBOARD) ==================== */
     function navigateTo(page) {
       const homeView = document.getElementById('home-view');
       const flagGameView = document.getElementById('flag-game-view');
+      const leaderboardView = document.getElementById('leaderboard-view');
 
       if (page === 'guess-the-flag') {
         homeView.classList.add('hidden');
+        leaderboardView.classList.add('hidden');
         flagGameView.classList.remove('hidden');
         document.title = 'Guess the Flag — HOLA ADC';
         resetFlagGameToStart();
         if (window.location.hash !== '#guess-the-flag') {
           history.pushState({ page: 'guess-the-flag' }, '', '#guess-the-flag');
         }
+      } else if (page === 'leaderboard') {
+        clearAllFlagTimers();
+        homeView.classList.add('hidden');
+        flagGameView.classList.add('hidden');
+        leaderboardView.classList.remove('hidden');
+        setSidebarState(false);
+        document.title = 'Leaderboard — HOLA ADC';
+        renderLeaderboard();
+        if (window.location.hash !== '#leaderboard') {
+          history.pushState({ page: 'leaderboard' }, '', '#leaderboard');
+        }
       } else {
         clearAllFlagTimers();
         flagGameView.classList.add('hidden');
+        leaderboardView.classList.add('hidden');
         homeView.classList.remove('hidden');
         document.title = 'HOLA ADC — Mini Games';
         setSidebarState(false);
@@ -817,14 +917,113 @@
       }
     }
 
-    // Support browser Back/Forward buttons and direct #guess-the-flag links
+    // Support browser Back/Forward buttons and direct hash links
     window.addEventListener('popstate', () => {
       if (window.location.hash === '#guess-the-flag') {
         navigateTo('guess-the-flag');
+      } else if (window.location.hash === '#leaderboard') {
+        navigateTo('leaderboard');
       } else {
         navigateTo('home');
       }
     });
+
+    /* ==================== LEADERBOARD STATE & RENDERING ==================== */
+    const LEADERBOARD_STORAGE_KEY = 'hola-adc-flag-leaderboard';
+    const leaderboardEntries = [];
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function loadLeaderboardEntries() {
+      try {
+        const raw = localStorage.getItem(LEADERBOARD_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          leaderboardEntries.length = 0;
+          parsed.forEach(item => {
+            if (item && typeof item.name === 'string' && typeof item.score === 'number') {
+              leaderboardEntries.push({
+                name: item.name,
+                score: item.score,
+                total: typeof item.total === 'number' ? item.total : 23,
+                timestamp: typeof item.timestamp === 'number' ? item.timestamp : 0
+              });
+            }
+          });
+        }
+      } catch (err) {
+        console.warn('Unable to read leaderboard entries:', err);
+      }
+    }
+
+    function saveLeaderboardEntries() {
+      try {
+        localStorage.setItem(LEADERBOARD_STORAGE_KEY, JSON.stringify(leaderboardEntries));
+      } catch (err) {
+        console.warn('Unable to save leaderboard entries:', err);
+      }
+    }
+
+    function recordLeaderboardScore(name, score, total) {
+      leaderboardEntries.push({
+        name: (name || 'Player').trim(),
+        score: Number(score) || 0,
+        total: Number(total) || 23,
+        timestamp: Date.now()
+      });
+      saveLeaderboardEntries();
+    }
+
+    function renderLeaderboard() {
+      const listEl = document.getElementById('leaderboard-list');
+      const emptyEl = document.getElementById('leaderboard-empty');
+      if (!listEl || !emptyEl) return;
+
+      if (leaderboardEntries.length === 0) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+
+      // Sort highest score first; tie-break by most recent entry
+      const sorted = [...leaderboardEntries].sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return b.timestamp - a.timestamp;
+      });
+
+      listEl.innerHTML = sorted.map((entry, idx) => {
+        const rank = idx + 1;
+        let badgeClasses = 'bg-brand-blue/12 text-brand-blue';
+        if (rank === 1) badgeClasses = 'bg-brand-yellow text-slate-900 shadow-sm';
+        else if (rank === 2) badgeClasses = 'bg-slate-300 text-slate-900';
+        else if (rank === 3) badgeClasses = 'bg-amber-600/20 text-amber-700 dark:text-amber-400';
+
+        return `
+          <div class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border" style="border-color: var(--border-subtle); background-color: var(--bg-page);">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <span class="w-8 h-8 rounded-xl font-display font-bold text-sm flex items-center justify-center shrink-0 ${badgeClasses}">
+                #${rank}
+              </span>
+              <span class="font-display font-bold text-base sm:text-lg truncate">
+                ${escapeHtml(entry.name)}
+              </span>
+            </div>
+            <span class="font-display font-bold text-lg sm:text-xl text-brand-blue shrink-0">
+              ${entry.score} <span class="text-sm font-sans font-semibold" style="color: var(--text-secondary);">/ ${entry.total}</span>
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    loadLeaderboardEntries();
 
     /* ==================== EXPANDABLE TOP-LEFT SIDE SECTION ==================== */
     function setSidebarState(expanded) {
@@ -1210,6 +1409,8 @@
       const score = flagGameState.score;
       const total = flagGameState.deck.length;
 
+      recordLeaderboardScore(flagGameState.playerName, score, total);
+
       document.getElementById('flag-final-player').textContent = flagGameState.playerName;
       document.getElementById('flag-final-score').textContent = String(score);
 
@@ -1225,9 +1426,11 @@
       }
     }
 
-    // Initialize initial route if #guess-the-flag hash is present
+    // Initialize initial route if hash is present
     if (window.location.hash === '#guess-the-flag') {
       navigateTo('guess-the-flag');
+    } else if (window.location.hash === '#leaderboard') {
+      navigateTo('leaderboard');
     }
 
     // Keyboard shortcuts (1-4 to answer, Space/Enter to advance after answering)
