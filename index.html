@@ -921,7 +921,7 @@
   <div id="leaderboard-view" class="hidden flex-1 flex flex-col relative w-full min-h-[calc(100vh-4.5rem)]">
 
     <!-- Top Navigation Controls: Home & Theme Toggle -->
-    <header class="w-full pt-6 px-4 sm:px-6 max-w-2xl mx-auto flex items-center justify-between gap-3">
+    <header class="w-full pt-6 px-4 sm:px-6 max-w-5xl mx-auto flex items-center justify-between gap-3">
       <button
         type="button"
         onclick="navigateTo('home')"
@@ -957,34 +957,67 @@
     </header>
 
     <!-- Leaderboard Title & Ranked Scores -->
-    <main class="flex-1 flex flex-col items-center justify-start px-4 pt-6 pb-14 w-full max-w-2xl mx-auto">
+    <main class="flex-1 flex flex-col items-center justify-start px-4 pt-6 pb-14 w-full max-w-5xl mx-auto">
       <div class="text-center mb-6 sm:mb-8">
         <h1 class="font-display font-bold text-4xl sm:text-6xl tracking-tight text-brand-yellow drop-shadow-[0_4px_0_rgba(209,154,19,0.2)]">
           Leaderboard
         </h1>
         <p class="text-sm sm:text-base font-semibold mt-1" style="color: var(--text-secondary);">
-          High Scores
+          High Scores by Game
         </p>
       </div>
 
-      <div class="theme-surface w-full rounded-3xl border p-4 sm:p-6">
-        <div id="leaderboard-list" class="flex flex-col gap-2.5">
-          <!-- Populated dynamically -->
-        </div>
+      <!-- Two-Column Leaderboard: Left = Guess the Flag, Right = Guess the Phrase -->
+      <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Left Half: Guess the Flag -->
+        <section aria-label="Guess the Flag Leaderboard" class="theme-surface w-full rounded-3xl border p-4 sm:p-6 flex flex-col">
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-brand-blue mb-4 text-center">
+            Guess the Flag
+          </h2>
 
-        <div id="leaderboard-empty" class="hidden py-10 px-4 text-center">
-          <p class="font-display font-bold text-xl mb-1">No scores yet!</p>
-          <p class="text-sm mb-5" style="color: var(--text-secondary);">
-            Finish a round of Guess the Flag to claim the top spot.
-          </p>
-          <button
-            type="button"
-            onclick="navigateTo('guess-the-flag')"
-            class="arcade-btn arcade-btn-blue inline-flex items-center justify-center gap-2 bg-brand-blue text-white font-display font-bold text-base py-3 px-6 rounded-2xl shadow-tactileBlue cursor-pointer"
-          >
-            <span>Play Guess the Flag</span>
-          </button>
-        </div>
+          <div id="leaderboard-flag-list" class="flex flex-col gap-2.5">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div id="leaderboard-flag-empty" class="hidden py-10 px-4 text-center">
+            <p class="font-display font-bold text-lg mb-1">No flag scores yet!</p>
+            <p class="text-sm mb-5" style="color: var(--text-secondary);">
+              Finish a 23-flag run to claim the top spot.
+            </p>
+            <button
+              type="button"
+              onclick="navigateTo('guess-the-flag')"
+              class="arcade-btn arcade-btn-blue inline-flex items-center justify-center gap-2 bg-brand-blue text-white font-display font-bold text-base py-3 px-6 rounded-2xl shadow-tactileBlue cursor-pointer"
+            >
+              <span>Play Guess the Flag</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Right Half: Guess the Phrase -->
+        <section aria-label="Guess the Phrase Leaderboard" class="theme-surface w-full rounded-3xl border p-4 sm:p-6 flex flex-col">
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-brand-teal mb-4 text-center">
+            Guess the Phrase
+          </h2>
+
+          <div id="leaderboard-phrase-list" class="flex flex-col gap-2.5">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div id="leaderboard-phrase-empty" class="hidden py-10 px-4 text-center">
+            <p class="font-display font-bold text-lg mb-1">No phrase scores yet!</p>
+            <p class="text-sm mb-5" style="color: var(--text-secondary);">
+              Finish a 5-round phrase run to claim the top spot.
+            </p>
+            <button
+              type="button"
+              onclick="navigateTo('guess-the-phrase')"
+              class="arcade-btn arcade-btn-teal inline-flex items-center justify-center gap-2 bg-brand-teal text-white font-display font-bold text-base py-3 px-6 rounded-2xl shadow-tactileTeal cursor-pointer"
+            >
+              <span>Play Guess the Phrase</span>
+            </button>
+          </div>
+        </section>
       </div>
     </main>
 
@@ -1189,7 +1222,10 @@
 
     /* ==================== LEADERBOARD STATE & RENDERING ==================== */
     const LEADERBOARD_STORAGE_KEY = 'hola-adc-flag-leaderboard';
-    const leaderboardEntries = [];
+    const leaderboardEntries = {
+      flag: [],
+      phrase: []
+    };
 
     function escapeHtml(text) {
       const div = document.createElement('div');
@@ -1197,23 +1233,49 @@
       return div.innerHTML;
     }
 
+    function normalizeLeaderboardEntry(item, fallbackTotal) {
+      return {
+        name: item.name,
+        score: item.score,
+        total: typeof item.total === 'number' ? item.total : fallbackTotal,
+        timestamp: typeof item.timestamp === 'number' ? item.timestamp : 0
+      };
+    }
+
     function loadLeaderboardEntries() {
       try {
         const raw = localStorage.getItem(LEADERBOARD_STORAGE_KEY);
         if (!raw) return;
         const parsed = JSON.parse(raw);
+
+        leaderboardEntries.flag = [];
+        leaderboardEntries.phrase = [];
+
         if (Array.isArray(parsed)) {
-          leaderboardEntries.length = 0;
+          // Backward compatibility with legacy flat array entries
           parsed.forEach(item => {
             if (item && typeof item.name === 'string' && typeof item.score === 'number') {
-              leaderboardEntries.push({
-                name: item.name,
-                score: item.score,
-                total: typeof item.total === 'number' ? item.total : 23,
-                timestamp: typeof item.timestamp === 'number' ? item.timestamp : 0
-              });
+              const bucket = item.game === 'phrase' || item.total === 10 || item.total === 5 ? 'phrase' : 'flag';
+              leaderboardEntries[bucket].push(
+                normalizeLeaderboardEntry(item, bucket === 'phrase' ? 5 : 23)
+              );
             }
           });
+        } else if (parsed && typeof parsed === 'object') {
+          if (Array.isArray(parsed.flag)) {
+            parsed.flag.forEach(item => {
+              if (item && typeof item.name === 'string' && typeof item.score === 'number') {
+                leaderboardEntries.flag.push(normalizeLeaderboardEntry(item, 23));
+              }
+            });
+          }
+          if (Array.isArray(parsed.phrase)) {
+            parsed.phrase.forEach(item => {
+              if (item && typeof item.name === 'string' && typeof item.score === 'number') {
+                leaderboardEntries.phrase.push(normalizeLeaderboardEntry(item, 5));
+              }
+            });
+          }
         }
       } catch (err) {
         console.warn('Unable to read leaderboard entries:', err);
@@ -1228,22 +1290,21 @@
       }
     }
 
-    function recordLeaderboardScore(name, score, total) {
-      leaderboardEntries.push({
+    function recordLeaderboardScore(gameKey, name, score, total) {
+      const bucket = gameKey === 'phrase' ? 'phrase' : 'flag';
+      leaderboardEntries[bucket].push({
         name: (name || 'Player').trim(),
         score: Number(score) || 0,
-        total: Number(total) || 23,
+        total: Number(total) || (bucket === 'phrase' ? 5 : 23),
         timestamp: Date.now()
       });
       saveLeaderboardEntries();
     }
 
-    function renderLeaderboard() {
-      const listEl = document.getElementById('leaderboard-list');
-      const emptyEl = document.getElementById('leaderboard-empty');
+    function renderLeaderboardColumn(entries, listEl, emptyEl, accentClass) {
       if (!listEl || !emptyEl) return;
 
-      if (leaderboardEntries.length === 0) {
+      if (entries.length === 0) {
         listEl.innerHTML = '';
         emptyEl.classList.remove('hidden');
         return;
@@ -1252,7 +1313,7 @@
       emptyEl.classList.add('hidden');
 
       // Sort highest score first; tie-break by most recent entry
-      const sorted = [...leaderboardEntries].sort((a, b) => {
+      const sorted = [...entries].sort((a, b) => {
         if (b.score !== a.score) return b.score - a.score;
         return b.timestamp - a.timestamp;
       });
@@ -1274,12 +1335,27 @@
                 ${escapeHtml(entry.name)}
               </span>
             </div>
-            <span class="font-display font-bold text-lg sm:text-xl text-brand-blue shrink-0">
+            <span class="font-display font-bold text-lg sm:text-xl ${accentClass} shrink-0">
               ${entry.score} <span class="text-sm font-sans font-semibold" style="color: var(--text-secondary);">/ ${entry.total}</span>
             </span>
           </div>
         `;
       }).join('');
+    }
+
+    function renderLeaderboard() {
+      renderLeaderboardColumn(
+        leaderboardEntries.flag,
+        document.getElementById('leaderboard-flag-list'),
+        document.getElementById('leaderboard-flag-empty'),
+        'text-brand-blue'
+      );
+      renderLeaderboardColumn(
+        leaderboardEntries.phrase,
+        document.getElementById('leaderboard-phrase-list'),
+        document.getElementById('leaderboard-phrase-empty'),
+        'text-brand-teal'
+      );
     }
 
     loadLeaderboardEntries();
@@ -1690,7 +1766,7 @@
       const score = flagGameState.score;
       const total = flagGameState.deck.length;
 
-      recordLeaderboardScore(flagGameState.playerName, score, total);
+      recordLeaderboardScore('flag', flagGameState.playerName, score, total);
 
       const finalPlayerEl = document.getElementById('flag-final-player');
       const finalScoreEl = document.getElementById('flag-final-score');
@@ -1711,7 +1787,10 @@
       }
     }
 
-    /* ==================== GUESS THE PHRASE GAME (10 ROUNDS, LITERAL TRANSLATIONS) ==================== */
+    /* ==================== GUESS THE PHRASE GAME (5 ROUNDS, 30s TIMER, LITERAL TRANSLATIONS) ==================== */
+    const PHRASE_ROUNDS_COUNT = 5;
+    const PHRASE_TIME_LIMIT_MS = 30000;
+
     const SPANISH_LITERAL_PHRASES = [
       {
         spanish: 'Tomar el pelo',
@@ -1852,7 +1931,7 @@
       clearPhrasePlayerNameError();
       clearAllPhraseTimers();
       phraseGameState.playerName = trimmedName;
-      phraseGameState.deck = shuffleArray(SPANISH_LITERAL_PHRASES).slice(0, 10);
+      phraseGameState.deck = shuffleArray(SPANISH_LITERAL_PHRASES).slice(0, PHRASE_ROUNDS_COUNT);
       phraseGameState.currentIndex = 0;
       phraseGameState.score = 0;
       phraseGameState.answered = false;
@@ -1871,7 +1950,7 @@
     function updatePhraseTimerUI(remainingMs) {
       const clampedMs = Math.max(0, remainingMs);
       const secondsStr = (clampedMs / 1000).toFixed(1) + 's';
-      const pct = (clampedMs / ROUND_TIME_LIMIT_MS) * 100;
+      const pct = (clampedMs / PHRASE_TIME_LIMIT_MS) * 100;
 
       const timerText = document.getElementById('phrase-timer-text');
       const timerBar = document.getElementById('phrase-timer-bar');
@@ -1881,10 +1960,10 @@
       if (timerBar) timerBar.style.width = `${pct}%`;
 
       if (timerBadge && timerBar) {
-        if (clampedMs <= 3000) {
+        if (clampedMs <= 5000) {
           timerBadge.className = 'font-display tracking-wide inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-brand-coral/15 text-brand-coral transition-colors';
           timerBar.className = 'h-full bg-brand-coral rounded-full';
-        } else if (clampedMs <= 6000) {
+        } else if (clampedMs <= 12000) {
           timerBadge.className = 'font-display tracking-wide inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-brand-yellow/20 text-amber-600 dark:text-amber-400 transition-colors';
           timerBar.className = 'h-full bg-brand-yellow rounded-full';
         } else {
@@ -1896,8 +1975,8 @@
 
     function startPhraseCountdown() {
       clearPhraseCountdownTimer();
-      phraseGameState.roundDeadline = performance.now() + ROUND_TIME_LIMIT_MS;
-      updatePhraseTimerUI(ROUND_TIME_LIMIT_MS);
+      phraseGameState.roundDeadline = performance.now() + PHRASE_TIME_LIMIT_MS;
+      updatePhraseTimerUI(PHRASE_TIME_LIMIT_MS);
 
       phraseGameState.roundTimerInterval = setInterval(() => {
         if (phraseGameState.answered) {
@@ -2043,7 +2122,7 @@
       const score = phraseGameState.score;
       const total = phraseGameState.deck.length;
 
-      recordLeaderboardScore(phraseGameState.playerName, score, total);
+      recordLeaderboardScore('phrase', phraseGameState.playerName, score, total);
 
       document.getElementById('phrase-final-player').textContent = phraseGameState.playerName;
       document.getElementById('phrase-final-score').textContent = String(score);
