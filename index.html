@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HOLA ADC — Mini Games</title>
+  <meta name="description" content="Play fun mini games on HOLA ADC — Guess the Flag and Guess the Phrase." />
+
+  <!-- Google Fonts: Fredoka for friendly geometric arcade headers & Plus Jakarta Sans for clean UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Fredoka"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              coral: '#F5544E',
+              coralDark: '#D43B35',
+              yellow: '#F6BE2C',
+              yellowDark: '#D19A13',
+              teal: '#45B3A8',
+              tealDark: '#2E8E84',
+              blue: '#347CF7',
+              blueDark: '#1E5ED1',
+              ink: '#1E293B',
+            }
+          },
+          boxShadow: {
+            tactileBlue: '0 6px 0 #1E5ED1, 0 12px 24px -4px rgba(52, 124, 247, 0.32)',
+            tactileBluePressed: '0 2px 0 #1E5ED1, 0 6px 12px -2px rgba(52, 124, 247, 0.28)',
+            tactileTeal: '0 6px 0 #2E8E84, 0 12px 24px -4px rgba(69, 179, 168, 0.32)',
+            tactileTealPressed: '0 2px 0 #2E8E84, 0 6px 12px -2px rgba(69, 179, 168, 0.28)',
+            tactileYellow: '0 6px 0 #D19A13, 0 12px 24px -4px rgba(246, 190, 44, 0.34)',
+            tactileYellowPressed: '0 2px 0 #D19A13, 0 6px 12px -2px rgba(246, 190, 44, 0.28)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Theme CSS Custom Properties (Light default, Dark via data-theme="dark") */
+    :root {
+      --bg-page: #FFFFFF;
+      --bg-dot: #E2E8F0;
+      --bg-surface: #FFFFFF;
+      --bg-surface-hover: #F1F5F9;
+      --border-subtle: #E2E8F0;
+      --text-primary: #1E293B;
+      --text-secondary: #64748B;
+      --sidebar-shadow: 0 12px 32px -6px rgba(15, 23, 42, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+    }
+
+    html[data-theme="dark"] {
+      --bg-page: #0B1120;
+      --bg-dot: #1E293B;
+      --bg-surface: #131C31;
+      --bg-surface-hover: #1E293B;
+      --border-subtle: #28354D;
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --sidebar-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.55), 0 4px 12px -2px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Subtle geometric dot-grid background adapting to active theme */
+    body {
+      background-color: var(--bg-page);
+      background-image: radial-gradient(var(--bg-dot) 1.25px, transparent 1.25px);
+      background-size: 28px 28px;
+      color: var(--text-primary);
+      transition: background-color 220ms ease, color 220ms ease;
+    }
+
+    .theme-surface {
+      background-color: var(--bg-surface);
+      border-color: var(--border-subtle);
+      color: var(--text-primary);
+      box-shadow: var(--sidebar-shadow);
+      transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease, width 240ms cubic-bezier(0.22, 1, 0.36, 1), padding 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .theme-nav-item {
+      color: var(--text-primary);
+      transition: background-color 150ms ease, transform 150ms ease;
+    }
+
+    .theme-nav-item:hover {
+      background-color: var(--bg-surface-hover);
+    }
+
+    /* Tactile arcade button physics */
+    .arcade-btn {
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 140ms ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .arcade-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.03);
+    }
+
+    .arcade-btn-blue:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #1E5ED1, 0 6px 12px -2px rgba(52, 124, 247, 0.28);
+    }
+
+    .arcade-btn-teal:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #2E8E84, 0 6px 12px -2px rgba(69, 179, 168, 0.28);
+    }
+
+    .arcade-btn-yellow:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #D19A13, 0 6px 12px -2px rgba(246, 190, 44, 0.28);
+    }
+
+    /* Toast animation */
+    @keyframes toastSlideUp {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 16px) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1);
+      }
+    }
+
+    .toast-visible {
+      animation: toastSlideUp 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-brand-yellow/30">
+
+  <!-- ==================== VIEW 1: FRONT / LANDING PAGE ==================== -->
+  <main id="home-view" class="flex-1 flex flex-col items-center justify-start pt-10 sm:pt-14 md:pt-16 pb-16 px-4 sm:px-6 w-full max-w-4xl mx-auto">
+
+    <!-- Big Centered Brand Logo -->
+    <header class="w-full flex flex-col items-center mb-10 sm:mb-12">
+      <div class="w-full max-w-[440px] sm:max-w-[540px] md:max-w-[620px] px-2 transition-transform duration-300 hover:scale-[1.01]">
+        <svg
+          viewBox="0 0 760 330"
+          class="w-full h-auto block drop-shadow-[0_6px_18px_rgba(15,23,42,0.04)]"
+          role="img"
+          aria-label="HOLA ADC Logo"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <!-- "H" (Coral Red #F5544E) -->
+          <g fill="#F5544E">
+            <rect x="46" y="24" width="19" height="192" />
+            <rect x="70" y="24" width="19" height="94" />
+            <rect x="70" y="128" width="19" height="88" />
+            <rect x="70" y="102" width="84" height="16" />
+            <rect x="70" y="124" width="84" height="16" />
+            <rect x="135" y="42" width="19" height="76" />
+            <rect x="135" y="128" width="19" height="114" />
+            <rect x="159" y="42" width="19" height="200" />
+          </g>
+          <!-- "O" (Golden Yellow #F6BE2C) -->
+          <g fill="none" stroke="#F6BE2C">
+            <circle cx="276" cy="134" r="82" stroke-width="19" />
+            <circle cx="276" cy="134" r="57" stroke-width="18" />
+          </g>
+          <!-- "L" (Teal #45B3A8) -->
+          <g fill="#45B3A8">
+            <rect x="394" y="24" width="19" height="198" />
+            <rect x="418" y="24" width="19" height="174" />
+            <rect x="418" y="179" width="86" height="19" />
+            <rect x="394" y="203" width="110" height="19" />
+          </g>
+          <!-- "A" (Royal Blue #347CF7) -->
+          <g fill="#347CF7">
+            <polygon points="576,42 598,42 536,242 515,242" />
+            <polygon points="614,42 636,42 698,242 677,242" />
+            <rect x="576" y="42" width="60" height="18" />
+            <polygon points="598,74 614,74 562,242 542,242" />
+            <polygon points="598,74 614,74 670,242 650,242" />
+            <rect x="573" y="156" width="66" height="14" />
+            <rect x="566" y="175" width="80" height="15" />
+          </g>
+          <!-- Subtitle: "ADC" -->
+          <g fill="#F5544E">
+            <polygon points="315,266 322,266 303,318 296,318" />
+            <polygon points="326,266 333,266 352,318 345,318" />
+            <rect x="315" y="266" width="18" height="5.5" />
+            <polygon points="321,276 327,276 311,318 305,318" />
+            <polygon points="321,276 327,276 343,318 337,318" />
+            <rect x="312" y="297" width="24" height="4.5" />
+            <rect x="310" y="303" width="28" height="4.5" />
+          </g>
+          <g fill="none" stroke="#F6BE2C" stroke-linecap="square">
+            <path d="M 364 268.5 H 378 C 393 268.5 402 278 402 292 C 402 306 393 315.5 378 315.5 H 364 Z" stroke-width="5.5" />
+            <path d="M 371.5 276 H 377.5 C 388 276 394.5 282.5 394.5 292 C 394.5 301.5 388 308 377.5 308 H 371.5 Z" stroke-width="5" />
+          </g>
+          <g fill="none" stroke="#45B3A8" stroke-linecap="butt">
+            <path d="M 458 276 A 24 24 0 1 0 458 308" stroke-width="5.5" />
+            <path d="M 452 281 A 16.5 16.5 0 1 0 452 303" stroke-width="5" />
+          </g>
+        </svg>
+      </div>
+    </header>
+
+    <!-- Game Selection Buttons Directly Underneath the Logo -->
+    <section aria-label="Game Selection" class="w-full max-w-xl flex flex-col gap-5 sm:gap-6 px-2">
+
+      <!-- Primary Game Buttons Row -->
+      <div class="w-full flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-5 sm:gap-6">
+        <!-- Button 1: Guess the Flag (Navigates to Guess the Flag page) -->
+        <button
+          type="button"
+          onclick="navigateTo('guess-the-flag')"
+          class="arcade-btn arcade-btn-blue group relative flex-1 flex items-center justify-center gap-3.5 bg-brand-blue text-white font-display font-bold text-xl sm:text-2xl tracking-wide py-5 px-7 rounded-2xl shadow-tactileBlue border-2 border-blue-400/40 cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-blue/40"
+        >
+          <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-white/15 group-hover:scale-110 transition-transform" aria-hidden="true">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+              <line x1="4" y1="22" x2="4" y2="15" />
+            </svg>
+          </span>
+          <span>Guess the Flag</span>
+        </button>
+
+        <!-- Button 2: Guess the Phrase -->
+        <button
+          type="button"
+          data-game="Guess the Phrase"
+          onclick="handleGamePlaceholder(this)"
+          class="arcade-btn arcade-btn-teal group relative flex-1 flex items-center justify-center gap-3.5 bg-brand-teal text-white font-display font-bold text-xl sm:text-2xl tracking-wide py-5 px-7 rounded-2xl shadow-tactileTeal border-2 border-teal-300/40 cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-teal/40"
+        >
+          <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-white/15 group-hover:scale-110 transition-transform" aria-hidden="true">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              <line x1="8" y1="9" x2="16" y2="9" />
+              <line x1="8" y1="13" x2="13" y2="13" />
+            </svg>
+          </span>
+          <span>Guess the Phrase</span>
+        </button>
+      </div>
+
+      <!-- Secondary Row: Centered Leaderboard Button -->
+      <div class="w-full flex justify-center">
+        <button
+          type="button"
+          data-game="Leaderboard"
+          onclick="handleGamePlaceholder(this)"
+          class="arcade-btn arcade-btn-yellow group relative w-full sm:w-auto sm:min-w-[270px] flex items-center justify-center gap-3.5 bg-brand-yellow text-slate-900 font-display font-bold text-xl sm:text-2xl tracking-wide py-4 px-8 rounded-2xl shadow-tactileYellow border-2 border-amber-300/60 cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-yellow/50"
+        >
+          <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-slate-900/10 group-hover:scale-110 transition-transform" aria-hidden="true">
+            <svg class="w-5 h-5 text-slate-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+              <path d="M4 22h16" />
+              <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+              <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+            </svg>
+          </span>
+          <span>Leaderboard</span>
+        </button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ==================== VIEW 2: GUESS THE FLAG PAGE ==================== -->
+  <div id="flag-game-view" class="hidden flex-1 flex flex-col relative w-full min-h-[calc(100vh-4.5rem)]">
+
+    <!-- Top-Left Expandable Side Section -->
+    <aside
+      id="side-drawer"
+      aria-label="Game Menu"
+      class="theme-surface fixed top-4 left-4 z-40 rounded-2xl border overflow-hidden w-[112px] p-2.5"
+    >
+      <!-- Small Logo Button at the Top (Always visible; toggles expansion) -->
+      <button
+        id="sidebar-logo-btn"
+        type="button"
+        onclick="toggleSidebar()"
+        aria-expanded="false"
+        aria-controls="sidebar-menu-items"
+        title="Expand menu"
+        class="w-full flex items-center justify-between gap-2 p-1.5 rounded-xl theme-nav-item cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+      >
+        <svg
+          viewBox="0 0 760 330"
+          class="w-[68px] h-auto shrink-0 block"
+          role="img"
+          aria-label="HOLA ADC Menu Toggle"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <g fill="#F5544E">
+            <rect x="46" y="24" width="19" height="192" />
+            <rect x="70" y="24" width="19" height="94" />
+            <rect x="70" y="128" width="19" height="88" />
+            <rect x="70" y="102" width="84" height="16" />
+            <rect x="70" y="124" width="84" height="16" />
+            <rect x="135" y="42" width="19" height="76" />
+            <rect x="135" y="128" width="19" height="114" />
+            <rect x="159" y="42" width="19" height="200" />
+          </g>
+          <g fill="none" stroke="#F6BE2C">
+            <circle cx="276" cy="134" r="82" stroke-width="19" />
+            <circle cx="276" cy="134" r="57" stroke-width="18" />
+          </g>
+          <g fill="#45B3A8">
+            <rect x="394" y="24" width="19" height="198" />
+            <rect x="418" y="24" width="19" height="174" />
+            <rect x="418" y="179" width="86" height="19" />
+            <rect x="394" y="203" width="110" height="19" />
+          </g>
+          <g fill="#347CF7">
+            <polygon points="576,42 598,42 536,242 515,242" />
+            <polygon points="614,42 636,42 698,242 677,242" />
+            <rect x="576" y="42" width="60" height="18" />
+            <polygon points="598,74 614,74 562,242 542,242" />
+            <polygon points="598,74 614,74 670,242 650,242" />
+            <rect x="573" y="156" width="66" height="14" />
+            <rect x="566" y="175" width="80" height="15" />
+          </g>
+          <g fill="#F5544E">
+            <polygon points="315,266 322,266 303,318 296,318" />
+            <polygon points="326,266 333,266 352,318 345,318" />
+            <rect x="315" y="266" width="18" height="5.5" />
+            <polygon points="321,276 327,276 311,318 305,318" />
+            <polygon points="321,276 327,276 343,318 337,318" />
+            <rect x="312" y="297" width="24" height="4.5" />
+            <rect x="310" y="303" width="28" height="4.5" />
+          </g>
+          <g fill="none" stroke="#F6BE2C" stroke-linecap="square">
+            <path d="M 364 268.5 H 378 C 393 268.5 402 278 402 292 C 402 306 393 315.5 378 315.5 H 364 Z" stroke-width="5.5" />
+            <path d="M 371.5 276 H 377.5 C 388 276 394.5 282.5 394.5 292 C 394.5 301.5 388 308 377.5 308 H 371.5 Z" stroke-width="5" />
+          </g>
+          <g fill="none" stroke="#45B3A8" stroke-linecap="butt">
+            <path d="M 458 276 A 24 24 0 1 0 458 308" stroke-width="5.5" />
+            <path d="M 452 281 A 16.5 16.5 0 1 0 452 303" stroke-width="5" />
+          </g>
+        </svg>
+
+        <!-- Chevron indicator -->
+        <svg id="sidebar-chevron" class="w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
+      </button>
+
+      <!-- Expandable Menu Options -->
+      <nav id="sidebar-menu-items" class="hidden flex-col gap-1.5 mt-2.5 pt-2.5 border-t border-slate-200/60 dark:border-slate-700/60">
+        <!-- Home (Front Page) -->
+        <button
+          type="button"
+          onclick="navigateTo('home')"
+          class="theme-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm text-left cursor-pointer"
+        >
+          <span class="w-7 h-7 rounded-lg bg-brand-coral/15 text-brand-coral flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              <polyline points="9 22 9 12 15 12 15 22" />
+            </svg>
+          </span>
+          <span>Home</span>
+        </button>
+
+        <!-- Leaderboard -->
+        <button
+          type="button"
+          data-game="Leaderboard"
+          onclick="handleGamePlaceholder(this)"
+          class="theme-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm text-left cursor-pointer"
+        >
+          <span class="w-7 h-7 rounded-lg bg-brand-yellow/20 text-amber-500 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+              <path d="M4 22h16" />
+              <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+              <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+            </svg>
+          </span>
+          <span>Leaderboard</span>
+        </button>
+
+        <!-- Change Theme -->
+        <button
+          type="button"
+          onclick="toggleTheme()"
+          class="theme-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm text-left cursor-pointer"
+        >
+          <span class="w-7 h-7 rounded-lg bg-brand-teal/15 text-brand-teal flex items-center justify-center shrink-0">
+            <!-- Sun Icon (shown when in dark mode to switch to light) -->
+            <svg id="theme-icon-sun" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" /><path d="M12 20v2" />
+              <path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" /><path d="M20 12h2" />
+              <path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+            </svg>
+            <!-- Moon Icon (shown when in light mode to switch to dark) -->
+            <svg id="theme-icon-moon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          </span>
+          <span id="theme-toggle-label">Change theme</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Top & Center Prominent Title (Placeholder slot for future artwork) -->
+    <header class="w-full pt-20 sm:pt-12 md:pt-14 px-4 text-center">
+      <h1
+        id="guess-flag-title"
+        class="font-display font-bold text-4xl sm:text-6xl md:text-7xl tracking-tight text-brand-blue drop-shadow-[0_4px_0_rgba(30,94,209,0.16)] select-none"
+      >
+        Guess the Flag
+      </h1>
+    </header>
+
+    <!-- Middle Center "Start" Button -->
+    <main class="flex-1 flex flex-col items-center justify-center px-4 pb-16">
+      <button
+        type="button"
+        data-game="Guess the Flag — Round 1"
+        onclick="handleGamePlaceholder(this)"
+        class="arcade-btn arcade-btn-blue group flex items-center justify-center gap-3.5 bg-brand-blue text-white font-display font-bold text-2xl sm:text-3xl tracking-wide py-5 px-14 sm:px-16 rounded-2xl shadow-tactileBlue border-2 border-blue-400/40 cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-blue/40"
+      >
+        <svg class="w-7 h-7 text-white fill-current group-hover:scale-110 transition-transform" viewBox="0 0 24 24" aria-hidden="true">
+          <polygon points="6 4 20 12 6 20 6 4" />
+        </svg>
+        <span>Start</span>
+      </button>
+    </main>
+
+  </div>
+
+  <!-- Minimal Clean Footer -->
+  <footer class="w-full py-6 px-4 text-center">
+    <div class="inline-flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-slate-400">
+      <span class="w-2 h-2 rounded-full bg-brand-coral"></span>
+      <span class="w-2 h-2 rounded-full bg-brand-yellow"></span>
+      <span class="w-2 h-2 rounded-full bg-brand-teal"></span>
+      <span class="w-2 h-2 rounded-full bg-brand-blue"></span>
+      <span class="ml-1">HOLA ADC</span>
+    </div>
+  </footer>
+
+  <!-- Subtle Coming Soon Toast Notification -->
+  <div
+    id="coming-soon-toast"
+    role="status"
+    aria-live="polite"
+    class="hidden fixed bottom-7 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-slate-700/80 flex items-center justify-between gap-3"
+  >
+    <div class="flex items-center gap-3">
+      <span id="toast-dot" class="w-3 h-3 rounded-full bg-brand-yellow shrink-0"></span>
+      <div>
+        <p id="toast-title" class="font-display font-semibold text-base leading-tight">Guess the Flag</p>
+        <p class="text-xs text-slate-300 mt-0.5">Coming soon — ready for the next step!</p>
+      </div>
+    </div>
+    <button
+      type="button"
+      onclick="hideToast()"
+      aria-label="Dismiss notification"
+      class="text-slate-400 hover:text-white p-1.5 rounded-lg transition-colors cursor-pointer"
+    >
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18" />
+        <line x1="6" y1="6" x2="18" y2="18" />
+      </svg>
+    </button>
+  </div>
+
+  <script>
+    let toastTimeout = null;
+    let isSidebarExpanded = false;
+
+    /* ==================== THEME MANAGEMENT (LIGHT & DARK) ==================== */
+    const THEME_STORAGE_KEY = 'hola-adc-theme';
+
+    function applyTheme(theme) {
+      const root = document.documentElement;
+      const sunIcon = document.getElementById('theme-icon-sun');
+      const moonIcon = document.getElementById('theme-icon-moon');
+
+      if (theme === 'dark') {
+        root.setAttribute('data-theme', 'dark');
+        if (sunIcon) sunIcon.classList.remove('hidden');
+        if (moonIcon) moonIcon.classList.add('hidden');
+      } else {
+        root.removeAttribute('data-theme');
+        if (sunIcon) sunIcon.classList.add('hidden');
+        if (moonIcon) moonIcon.classList.remove('hidden');
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const nextTheme = isDark ? 'light' : 'dark';
+      localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+      applyTheme(nextTheme);
+    }
+
+    // Initialize saved theme on load
+    (function initTheme() {
+      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'light';
+      applyTheme(savedTheme);
+    })();
+
+    /* ==================== PAGE ROUTING (HOME <-> GUESS THE FLAG) ==================== */
+    function navigateTo(page) {
+      const homeView = document.getElementById('home-view');
+      const flagGameView = document.getElementById('flag-game-view');
+
+      if (page === 'guess-the-flag') {
+        homeView.classList.add('hidden');
+        flagGameView.classList.remove('hidden');
+        document.title = 'Guess the Flag — HOLA ADC';
+        if (window.location.hash !== '#guess-the-flag') {
+          history.pushState({ page: 'guess-the-flag' }, '', '#guess-the-flag');
+        }
+      } else {
+        flagGameView.classList.add('hidden');
+        homeView.classList.remove('hidden');
+        document.title = 'HOLA ADC — Mini Games';
+        if (isSidebarExpanded) {
+          setSidebarState(false);
+        }
+        if (window.location.hash) {
+          history.pushState({ page: 'home' }, '', window.location.pathname + window.location.search);
+        }
+      }
+    }
+
+    // Support browser Back/Forward buttons and direct #guess-the-flag links
+    window.addEventListener('popstate', () => {
+      if (window.location.hash === '#guess-the-flag') {
+        navigateTo('guess-the-flag');
+      } else {
+        navigateTo('home');
+      }
+    });
+
+    if (window.location.hash === '#guess-the-flag') {
+      navigateTo('guess-the-flag');
+    }
+
+    /* ==================== EXPANDABLE TOP-LEFT SIDE SECTION ==================== */
+    function setSidebarState(expanded) {
+      isSidebarExpanded = expanded;
+      const drawer = document.getElementById('side-drawer');
+      const menuItems = document.getElementById('sidebar-menu-items');
+      const logoBtn = document.getElementById('sidebar-logo-btn');
+      const chevron = document.getElementById('sidebar-chevron');
+
+      if (expanded) {
+        drawer.classList.remove('w-[112px]', 'p-2.5');
+        drawer.classList.add('w-[220px]', 'p-3.5');
+        menuItems.classList.remove('hidden');
+        menuItems.classList.add('flex');
+        logoBtn.setAttribute('aria-expanded', 'true');
+        logoBtn.setAttribute('title', 'Collapse menu');
+        chevron.classList.add('rotate-90');
+      } else {
+        drawer.classList.remove('w-[220px]', 'p-3.5');
+        drawer.classList.add('w-[112px]', 'p-2.5');
+        menuItems.classList.add('hidden');
+        menuItems.classList.remove('flex');
+        logoBtn.setAttribute('aria-expanded', 'false');
+        logoBtn.setAttribute('title', 'Expand menu');
+        chevron.classList.remove('rotate-90');
+      }
+    }
+
+    function toggleSidebar() {
+      setSidebarState(!isSidebarExpanded);
+    }
+
+    /* ==================== PLACEHOLDER TOAST NOTIFICATION ==================== */
+    function handleGamePlaceholder(buttonEl) {
+      const gameName = buttonEl.getAttribute('data-game') || 'Mini Game';
+      const toast = document.getElementById('coming-soon-toast');
+      const toastTitle = document.getElementById('toast-title');
+      const toastDot = document.getElementById('toast-dot');
+
+      toastTitle.textContent = gameName;
+
+      if (gameName.includes('Guess the Flag')) {
+        toastDot.className = 'w-3 h-3 rounded-full bg-brand-blue shrink-0';
+      } else if (gameName === 'Guess the Phrase') {
+        toastDot.className = 'w-3 h-3 rounded-full bg-brand-teal shrink-0';
+      } else {
+        toastDot.className = 'w-3 h-3 rounded-full bg-brand-yellow shrink-0';
+      }
+
+      toast.classList.remove('hidden', 'toast-visible');
+      void toast.offsetWidth;
+      toast.classList.add('toast-visible');
+
+      if (toastTimeout) {
+        clearTimeout(toastTimeout);
+      }
+
+      toastTimeout = setTimeout(() => {
+        hideToast();
+      }, 3200);
+    }
+
+    function hideToast() {
+      const toast = document.getElementById('coming-soon-toast');
+      toast.classList.add('hidden');
+      toast.classList.remove('toast-visible');
+    }
+  </script>
+</body>
+</html>
