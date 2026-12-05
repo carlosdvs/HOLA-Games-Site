@@ -623,17 +623,6 @@
         <!-- Feedback Banner & Quick Skip Button -->
         <div class="min-h-[36px] w-full flex items-center justify-center gap-3">
           <p id="flag-feedback-text" class="font-display font-bold text-lg sm:text-xl tracking-wide text-center"></p>
-          <button
-            id="flag-next-btn"
-            type="button"
-            onclick="advanceFlagRound()"
-            class="hidden inline-flex items-center gap-1 text-xs sm:text-sm font-bold px-3 py-1.5 rounded-full bg-brand-blue text-white hover:brightness-110 transition cursor-pointer"
-          >
-            <span>Next</span>
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
-          </button>
         </div>
 
         <!-- 4 Multiple-Choice Answer Buttons (2x2 Grid on >=sm, 1 Col on narrow mobile) -->
@@ -1274,10 +1263,8 @@
 
       // Reset Feedback & Next Button
       const feedbackEl = document.getElementById('flag-feedback-text');
-      const nextBtn = document.getElementById('flag-next-btn');
       feedbackEl.textContent = '';
       feedbackEl.className = 'font-display font-bold text-lg sm:text-xl tracking-wide text-center';
-      nextBtn.classList.add('hidden');
 
       // Update Flag Image with pop-in animation
       const cardContainer = document.getElementById('flag-card-container');
@@ -1338,15 +1325,13 @@
       });
 
       const feedbackEl = document.getElementById('flag-feedback-text');
-      const nextBtn = document.getElementById('flag-next-btn');
 
       feedbackEl.textContent = `Time's up! It was ${currentCountry.name}`;
       feedbackEl.classList.add('text-brand-coral');
-      nextBtn.classList.remove('hidden');
 
       flagGameState.advanceTimer = setTimeout(() => {
         advanceFlagRound();
-      }, 1150);
+      }, 3000);
     }
 
     function handleFlagGuess(selectedCode, clickedBtn) {
@@ -1371,7 +1356,6 @@
       });
 
       const feedbackEl = document.getElementById('flag-feedback-text');
-      const nextBtn = document.getElementById('flag-next-btn');
 
       if (isCorrect) {
         flagGameState.score += 1;
@@ -1383,11 +1367,9 @@
         feedbackEl.classList.add('text-brand-coral');
       }
 
-      nextBtn.classList.remove('hidden');
-
       flagGameState.advanceTimer = setTimeout(() => {
         advanceFlagRound();
-      }, 1150);
+      }, 3000);
     }
 
     function advanceFlagRound() {
