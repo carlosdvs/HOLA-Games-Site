@@ -141,6 +141,66 @@
     .toast-visible {
       animation: toastSlideUp 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
+
+    /* Tactile Option Buttons for Guess the Flag */
+    .option-btn {
+      background-color: var(--bg-surface);
+      border: 2px solid var(--border-subtle);
+      color: var(--text-primary);
+      box-shadow: 0 4px 0 var(--border-subtle), 0 8px 16px -4px rgba(15, 23, 42, 0.08);
+      transition: transform 130ms cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 130ms cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 160ms ease,
+                  border-color 160ms ease,
+                  color 160ms ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .option-btn:not(:disabled):hover {
+      transform: translateY(-2px);
+      border-color: #347CF7;
+      box-shadow: 0 6px 0 #347CF7, 0 12px 20px -4px rgba(52, 124, 247, 0.2);
+    }
+
+    .option-btn:not(:disabled):active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #347CF7;
+    }
+
+    .option-btn.option-correct {
+      background-color: #10B981 !important;
+      border-color: #059669 !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 0 #047857, 0 10px 20px -4px rgba(16, 185, 129, 0.35) !important;
+    }
+
+    .option-btn.option-wrong {
+      background-color: #F5544E !important;
+      border-color: #D43B35 !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 0 #B91C1C, 0 10px 20px -4px rgba(245, 84, 78, 0.35) !important;
+    }
+
+    .option-btn.option-dimmed {
+      opacity: 0.52;
+    }
+
+    /* Subtle flag pop-in animation on new round */
+    @keyframes flagPopIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.95) translateY(6px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .flag-animate-in {
+      animation: flagPopIn 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between antialiased selection:bg-brand-yellow/30">
@@ -445,7 +505,7 @@
     </aside>
 
     <!-- Top & Center Prominent Title (Placeholder slot for future artwork) -->
-    <header class="w-full pt-20 sm:pt-12 md:pt-14 px-4 text-center">
+    <header class="w-full pt-20 sm:pt-10 md:pt-12 px-4 text-center">
       <h1
         id="guess-flag-title"
         class="font-display font-bold text-4xl sm:text-6xl md:text-7xl tracking-tight text-brand-blue drop-shadow-[0_4px_0_rgba(30,94,209,0.16)] select-none"
@@ -454,19 +514,149 @@
       </h1>
     </header>
 
-    <!-- Middle Center "Start" Button -->
-    <main class="flex-1 flex flex-col items-center justify-center px-4 pb-16">
-      <button
-        type="button"
-        data-game="Guess the Flag — Round 1"
-        onclick="handleGamePlaceholder(this)"
-        class="arcade-btn arcade-btn-blue group flex items-center justify-center gap-3.5 bg-brand-blue text-white font-display font-bold text-2xl sm:text-3xl tracking-wide py-5 px-14 sm:px-16 rounded-2xl shadow-tactileBlue border-2 border-blue-400/40 cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-blue/40"
+    <!-- Game Stage Container (Start Screen / Active 23-Round Gameplay / Final Results) -->
+    <main class="flex-1 flex flex-col items-center justify-center px-4 pt-6 pb-14 w-full max-w-2xl mx-auto">
+
+      <!-- STATE A: START SCREEN -->
+      <div id="flag-start-screen" class="flex flex-col items-center justify-center text-center my-auto">
+        <p class="text-sm sm:text-base font-semibold tracking-wide uppercase mb-7" style="color: var(--text-secondary);">
+          23 Flags &middot; Hispanic &amp; Latino Edition
+        </p>
+        <button
+          type="button"
+          onclick="startFlagGame()"
+          class="arcade-btn arcade-btn-blue group flex items-center justify-center gap-3.5 bg-brand-blue text-white font-display font-bold text-2xl sm:text-3xl tracking-wide py-5 px-14 sm:px-16 rounded-2xl shadow-tactileBlue border-2 border-blue-400/40 cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-blue/40"
+        >
+          <svg class="w-7 h-7 text-white fill-current group-hover:scale-110 transition-transform" viewBox="0 0 24 24" aria-hidden="true">
+            <polygon points="6 4 20 12 6 20 6 4" />
+          </svg>
+          <span>Start</span>
+        </button>
+      </div>
+
+      <!-- STATE B: ACTIVE 23-ROUND GAMEPLAY -->
+      <div id="flag-play-screen" class="hidden w-full flex flex-col items-center gap-5 sm:gap-6">
+
+        <!-- HUD Bar: Round Counter, Progress Bar & Score -->
+        <div class="theme-surface w-full rounded-2xl border px-4 sm:px-5 py-3.5 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between text-sm sm:text-base font-bold">
+            <span class="font-display tracking-wide text-brand-blue">
+              Round <span id="flag-round-num">1</span> <span style="color: var(--text-secondary);">/ 23</span>
+            </span>
+            <span class="font-display tracking-wide inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-brand-yellow/20 text-amber-600 dark:text-amber-400">
+              <span>Score:</span>
+              <span id="flag-score-num">0</span>
+            </span>
+          </div>
+          <!-- Progress Bar -->
+          <div class="w-full h-2.5 rounded-full overflow-hidden" style="background-color: var(--border-subtle);">
+            <div
+              id="flag-progress-bar"
+              class="h-full bg-brand-blue rounded-full transition-all duration-300 ease-out"
+              style="width: 4.35%;"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Flag Display Frame -->
+        <div
+          id="flag-card-container"
+          class="theme-surface w-full max-w-[360px] sm:max-w-[400px] p-3.5 sm:p-4 rounded-3xl border flex flex-col items-center justify-center"
+        >
+          <div class="w-full aspect-[3/2] rounded-2xl overflow-hidden border border-slate-300/80 dark:border-slate-600/80 bg-slate-100 dark:bg-slate-800 shadow-inner flex items-center justify-center relative">
+            <img
+              id="flag-image"
+              src=""
+              alt="Guess this country's flag"
+              class="w-full h-full object-cover select-none"
+              draggable="false"
+            />
+          </div>
+        </div>
+
+        <!-- Feedback Banner & Quick Skip Button -->
+        <div class="min-h-[36px] w-full flex items-center justify-center gap-3">
+          <p id="flag-feedback-text" class="font-display font-bold text-lg sm:text-xl tracking-wide text-center"></p>
+          <button
+            id="flag-next-btn"
+            type="button"
+            onclick="advanceFlagRound()"
+            class="hidden inline-flex items-center gap-1 text-xs sm:text-sm font-bold px-3 py-1.5 rounded-full bg-brand-blue text-white hover:brightness-110 transition cursor-pointer"
+          >
+            <span>Next</span>
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- 4 Multiple-Choice Answer Buttons (2x2 Grid on >=sm, 1 Col on narrow mobile) -->
+        <div
+          id="flag-options-grid"
+          class="w-full grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4"
+          role="group"
+          aria-label="Country choices"
+        >
+          <!-- Populated dynamically per round -->
+        </div>
+
+      </div>
+
+      <!-- STATE C: END-OF-GAME RESULTS SUMMARY -->
+      <div
+        id="flag-results-screen"
+        class="hidden theme-surface w-full max-w-md rounded-3xl border p-7 sm:p-9 text-center flex flex-col items-center gap-5"
       >
-        <svg class="w-7 h-7 text-white fill-current group-hover:scale-110 transition-transform" viewBox="0 0 24 24" aria-hidden="true">
-          <polygon points="6 4 20 12 6 20 6 4" />
-        </svg>
-        <span>Start</span>
-      </button>
+        <div class="w-16 h-16 rounded-2xl bg-brand-yellow/20 text-brand-yellow flex items-center justify-center shadow-sm">
+          <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+            <path d="M4 22h16" />
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+          </svg>
+        </div>
+
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest text-brand-teal mb-1">All 23 Flags Complete</p>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl">
+            <span id="flag-final-score" class="text-brand-blue">0</span>
+            <span style="color: var(--text-secondary);">/ 23</span>
+          </h2>
+          <p id="flag-final-accuracy" class="text-sm font-semibold mt-1" style="color: var(--text-secondary);">
+            0% Accuracy
+          </p>
+        </div>
+
+        <p id="flag-final-message" class="text-base sm:text-lg font-medium leading-relaxed">
+          Great run! Ready to beat your score?
+        </p>
+
+        <div class="w-full flex flex-col sm:flex-row gap-3 pt-2">
+          <button
+            type="button"
+            onclick="startFlagGame()"
+            class="arcade-btn arcade-btn-blue flex-1 flex items-center justify-center gap-2 bg-brand-blue text-white font-display font-bold text-lg py-3.5 px-6 rounded-2xl shadow-tactileBlue border-2 border-blue-400/40 cursor-pointer"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10" />
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+            </svg>
+            <span>Play Again</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="navigateTo('home')"
+            class="theme-nav-item flex-1 flex items-center justify-center gap-2 font-display font-bold text-lg py-3.5 px-6 rounded-2xl border-2 cursor-pointer"
+            style="border-color: var(--border-subtle);"
+          >
+            <span>Home</span>
+          </button>
+        </div>
+      </div>
+
     </main>
 
   </div>
@@ -560,10 +750,12 @@
         homeView.classList.add('hidden');
         flagGameView.classList.remove('hidden');
         document.title = 'Guess the Flag — HOLA ADC';
+        resetFlagGameToStart();
         if (window.location.hash !== '#guess-the-flag') {
           history.pushState({ page: 'guess-the-flag' }, '', '#guess-the-flag');
         }
       } else {
+        clearFlagAdvanceTimer();
         flagGameView.classList.add('hidden');
         homeView.classList.remove('hidden');
         document.title = 'HOLA ADC — Mini Games';
@@ -655,6 +847,232 @@
       toast.classList.add('hidden');
       toast.classList.remove('toast-visible');
     }
+
+    /* ==================== GUESS THE FLAG GAME (23 HISPANIC & LATINO FLAGS) ==================== */
+    const HISPANIC_LATINO_COUNTRIES = [
+      { name: 'Argentina', code: 'ar' },
+      { name: 'Bolivia', code: 'bo' },
+      { name: 'Brazil', code: 'br' },
+      { name: 'Chile', code: 'cl' },
+      { name: 'Colombia', code: 'co' },
+      { name: 'Costa Rica', code: 'cr' },
+      { name: 'Cuba', code: 'cu' },
+      { name: 'Dominican Republic', code: 'do' },
+      { name: 'Ecuador', code: 'ec' },
+      { name: 'El Salvador', code: 'sv' },
+      { name: 'Equatorial Guinea', code: 'gq' },
+      { name: 'Guatemala', code: 'gt' },
+      { name: 'Haiti', code: 'ht' },
+      { name: 'Honduras', code: 'hn' },
+      { name: 'Mexico', code: 'mx' },
+      { name: 'Nicaragua', code: 'ni' },
+      { name: 'Panama', code: 'pa' },
+      { name: 'Paraguay', code: 'py' },
+      { name: 'Peru', code: 'pe' },
+      { name: 'Puerto Rico', code: 'pr' },
+      { name: 'Spain', code: 'es' },
+      { name: 'Uruguay', code: 'uy' },
+      { name: 'Venezuela', code: 've' }
+    ];
+
+    const flagGameState = {
+      deck: [],
+      currentIndex: 0,
+      score: 0,
+      answered: false,
+      advanceTimer: null
+    };
+
+    function shuffleArray(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function clearFlagAdvanceTimer() {
+      if (flagGameState.advanceTimer) {
+        clearTimeout(flagGameState.advanceTimer);
+        flagGameState.advanceTimer = null;
+      }
+    }
+
+    function resetFlagGameToStart() {
+      clearFlagAdvanceTimer();
+      flagGameState.deck = [];
+      flagGameState.currentIndex = 0;
+      flagGameState.score = 0;
+      flagGameState.answered = false;
+
+      document.getElementById('flag-start-screen').classList.remove('hidden');
+      document.getElementById('flag-play-screen').classList.add('hidden');
+      document.getElementById('flag-results-screen').classList.add('hidden');
+    }
+
+    function startFlagGame() {
+      clearFlagAdvanceTimer();
+      flagGameState.deck = shuffleArray(HISPANIC_LATINO_COUNTRIES);
+      flagGameState.currentIndex = 0;
+      flagGameState.score = 0;
+      flagGameState.answered = false;
+
+      document.getElementById('flag-start-screen').classList.add('hidden');
+      document.getElementById('flag-results-screen').classList.add('hidden');
+      document.getElementById('flag-play-screen').classList.remove('hidden');
+
+      renderFlagRound();
+    }
+
+    function renderFlagRound() {
+      clearFlagAdvanceTimer();
+      flagGameState.answered = false;
+
+      const totalRounds = flagGameState.deck.length; // 23
+      const currentCountry = flagGameState.deck[flagGameState.currentIndex];
+
+      // Update HUD
+      document.getElementById('flag-round-num').textContent = String(flagGameState.currentIndex + 1);
+      document.getElementById('flag-score-num').textContent = String(flagGameState.score);
+      const progressPercent = ((flagGameState.currentIndex + 1) / totalRounds) * 100;
+      document.getElementById('flag-progress-bar').style.width = `${progressPercent}%`;
+
+      // Reset Feedback & Next Button
+      const feedbackEl = document.getElementById('flag-feedback-text');
+      const nextBtn = document.getElementById('flag-next-btn');
+      feedbackEl.textContent = '';
+      feedbackEl.className = 'font-display font-bold text-lg sm:text-xl tracking-wide text-center';
+      nextBtn.classList.add('hidden');
+
+      // Update Flag Image with pop-in animation
+      const cardContainer = document.getElementById('flag-card-container');
+      const flagImg = document.getElementById('flag-image');
+      cardContainer.classList.remove('flag-animate-in');
+      void cardContainer.offsetWidth;
+      cardContainer.classList.add('flag-animate-in');
+
+      flagImg.onerror = function () {
+        this.onerror = null;
+        this.src = `https://placehold.co/600x400/1E293B/FFFFFF?text=${encodeURIComponent(currentCountry.code.toUpperCase())}`;
+      };
+      flagImg.src = `https://flagcdn.com/${currentCountry.code}.svg`;
+
+      // Pick 3 distinct random wrong answers from the remaining 22 countries
+      const wrongPool = HISPANIC_LATINO_COUNTRIES.filter(c => c.code !== currentCountry.code);
+      const randomWrong = shuffleArray(wrongPool).slice(0, 3);
+      const roundChoices = shuffleArray([currentCountry, ...randomWrong]);
+
+      // Render 4 tactile choice buttons
+      const optionsGrid = document.getElementById('flag-options-grid');
+      optionsGrid.innerHTML = '';
+
+      roundChoices.forEach((choice, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.code = choice.code;
+        btn.className = 'option-btn w-full flex items-center gap-3 px-4 py-3.5 sm:py-4 rounded-2xl font-sans font-bold text-base sm:text-lg text-left cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-blue/40';
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg bg-brand-blue/12 text-brand-blue font-display font-bold text-sm flex items-center justify-center shrink-0">
+            ${idx + 1}
+          </span>
+          <span class="truncate">${choice.name}</span>
+        `;
+        btn.addEventListener('click', () => handleFlagGuess(choice.code, btn));
+        optionsGrid.appendChild(btn);
+      });
+    }
+
+    function handleFlagGuess(selectedCode, clickedBtn) {
+      if (flagGameState.answered) return;
+      flagGameState.answered = true;
+
+      const currentCountry = flagGameState.deck[flagGameState.currentIndex];
+      const isCorrect = selectedCode === currentCountry.code;
+      const allButtons = Array.from(document.querySelectorAll('#flag-options-grid .option-btn'));
+
+      allButtons.forEach(btn => {
+        btn.disabled = true;
+        const btnCode = btn.dataset.code;
+        if (btnCode === currentCountry.code) {
+          btn.classList.add('option-correct');
+        } else if (btn === clickedBtn && !isCorrect) {
+          btn.classList.add('option-wrong');
+        } else {
+          btn.classList.add('option-dimmed');
+        }
+      });
+
+      const feedbackEl = document.getElementById('flag-feedback-text');
+      const nextBtn = document.getElementById('flag-next-btn');
+
+      if (isCorrect) {
+        flagGameState.score += 1;
+        document.getElementById('flag-score-num').textContent = String(flagGameState.score);
+        feedbackEl.textContent = '¡Correcto!';
+        feedbackEl.classList.add('text-emerald-500');
+      } else {
+        feedbackEl.textContent = `It was ${currentCountry.name}`;
+        feedbackEl.classList.add('text-brand-coral');
+      }
+
+      nextBtn.classList.remove('hidden');
+
+      flagGameState.advanceTimer = setTimeout(() => {
+        advanceFlagRound();
+      }, 1150);
+    }
+
+    function advanceFlagRound() {
+      clearFlagAdvanceTimer();
+      flagGameState.currentIndex += 1;
+
+      if (flagGameState.currentIndex >= flagGameState.deck.length) {
+        showFlagResults();
+      } else {
+        renderFlagRound();
+      }
+    }
+
+    function showFlagResults() {
+      document.getElementById('flag-play-screen').classList.add('hidden');
+      document.getElementById('flag-results-screen').classList.remove('hidden');
+
+      const score = flagGameState.score;
+      const total = flagGameState.deck.length;
+      const accuracy = Math.round((score / total) * 100);
+
+      document.getElementById('flag-final-score').textContent = String(score);
+      document.getElementById('flag-final-accuracy').textContent = `${accuracy}% Accuracy`;
+
+      const messageEl = document.getElementById('flag-final-message');
+      if (score === total) {
+        messageEl.textContent = '¡Perfecto! You nailed every single Hispanic & Latino flag!';
+      } else if (score >= 18) {
+        messageEl.textContent = '¡Excelente! You really know your flags!';
+      } else if (score >= 12) {
+        messageEl.textContent = '¡Buen trabajo! Solid score—want to try for all 23?';
+      } else {
+        messageEl.textContent = '¡Buen intento! Play again to master all 23 flags!';
+      }
+    }
+
+    // Keyboard shortcuts (1-4 to answer, Space/Enter to advance after answering)
+    document.addEventListener('keydown', (e) => {
+      const playScreen = document.getElementById('flag-play-screen');
+      if (playScreen.classList.contains('hidden')) return;
+
+      if (!flagGameState.answered && ['1', '2', '3', '4'].includes(e.key)) {
+        const index = Number(e.key) - 1;
+        const buttons = document.querySelectorAll('#flag-options-grid .option-btn');
+        if (buttons[index]) {
+          buttons[index].click();
+        }
+      } else if (flagGameState.answered && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        advanceFlagRound();
+      }
+    });
   </script>
 </body>
 </html>
